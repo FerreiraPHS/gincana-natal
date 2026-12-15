@@ -21,6 +21,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      - run: node --test scripts/sorteio*.test.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
