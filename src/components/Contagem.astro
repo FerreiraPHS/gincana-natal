@@ -1,0 +1,40 @@
+<section class="countdown" aria-labelledby="countdown-title">
+  <h2 id="countdown-title">Contagem para o Natal</h2>
+  <p>24 de dezembro de 2026, às 21h (horário de Brasília)</p>
+  <div id="countdown-values" class="values" aria-live="off">
+    <span><strong data-unit="days">–</strong> dias</span>
+    <span><strong data-unit="hours">–</strong> horas</span>
+    <span><strong data-unit="minutes">–</strong> minutos</span>
+    <span><strong data-unit="seconds">–</strong> segundos</span>
+  </div>
+  <p id="countdown-finished" hidden>Feliz Natal!</p>
+  <noscript>Ative o JavaScript para acompanhar a contagem regressiva.</noscript>
+</section>
+<script>
+  const target = Date.parse('2026-12-24T21:00:00-03:00');
+  const values = document.querySelector('#countdown-values') as HTMLElement;
+  const finished = document.querySelector('#countdown-finished') as HTMLElement;
+  const update = () => {
+    const remaining = Math.max(0, target - Date.now());
+    values.hidden = remaining === 0;
+    finished.hidden = remaining !== 0;
+    const seconds = Math.ceil(remaining / 1000);
+    const units: Record<string, number> = { days: Math.floor(seconds / 86400), hours: Math.floor(seconds / 3600) % 24, minutes: Math.floor(seconds / 60) % 60, seconds: seconds % 60 };
+    for (const [unit, value] of Object.entries(units)) {
+      const element = values.querySelector(`[data-unit="${unit}"]`);
+      if (element) element.textContent = String(value).padStart(2, '0');
+    }
+  };
+  update();
+  setInterval(update, 1000);
+</script>
+<style>
+  .countdown { text-align: center; padding: 2rem 1rem; background: #17342c; color: #fff8e8; }
+  h2 { margin: 0 0 .5rem; font-size: clamp(1.5rem, 4vw, 2.2rem); }
+  p { margin: .5rem 0 1rem; }
+  .values { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; }
+  .values span { min-width: 4.5rem; display: grid; gap: .25rem; }
+  strong { font-size: 2rem; font-variant-numeric: tabular-nums; }
+  #countdown-finished { font-size: 2rem; font-weight: bold; }
+  [hidden] { display: none; }
+</style>

@@ -12,7 +12,8 @@
     "Cris",
     "Tiago Rosa",
     "Fernando",
-    "Pablo"
+    "Pablo",
+    "Lucas"
   ],
   "dias": {},
   "imagens": {
@@ -28,6 +29,7 @@
     "Cris": "caricaturas/cris.jpg",
     "Tiago Rosa": "caricaturas/tiago-rosa.jpg",
     "Fernando": "caricaturas/fernando.jpg",
-    "Pablo": "caricaturas/pablo.jpg"
+    "Pablo": "caricaturas/pablo.jpg",
+    "Lucas": "caricaturas/lucas.jpg"
   }
 }

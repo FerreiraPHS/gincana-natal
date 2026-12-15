@@ -46,7 +46,18 @@ try {
     console.log('Podio coordenadas',JSON.stringify(coords));
   };
   await checkPodium();
-  assert.equal(state.width,state.viewport); assert.equal(state.cards,13); assert.equal(state.slots,3); assert.equal(state.waiting,3);
+  for (const [time, expected, done] of [['2026-12-24T23:59:59Z','01',false], ['2026-12-25T00:00:00Z','00',true], ['2026-12-25T00:00:01Z','00',true]]) {
+    await val(`Date.now = () => ${Date.parse(time)}`);
+    await new Promise(r=>setTimeout(r,1100));
+    const countdown = await val(`({seconds:document.querySelector('[data-unit=seconds]').textContent, finished:!document.querySelector('#countdown-finished').hidden, message:document.querySelector('#countdown-finished').textContent, live:document.querySelector('#countdown-values').getAttribute('aria-live'), width:document.documentElement.scrollWidth})`);
+    assert.equal(countdown.seconds,expected); assert.equal(countdown.finished,done); assert.equal(countdown.message,'Feliz Natal!'); assert.equal(countdown.live,'off'); assert.equal(countdown.width,390);
+  }
+  await val(`document.querySelector('[data-portrait-name=Lucas]').click()`);
+  await new Promise(r=>setTimeout(r,400));
+  const lucas = await val(`({open:document.querySelector('#portrait-dialog').open,name:document.querySelector('#portrait-name').textContent,width:document.querySelector('#portrait-large').naturalWidth,src:document.querySelector('#portrait-large').getAttribute('src')})`);
+  assert.ok(lucas.open && lucas.width > 0 && lucas.src.endsWith('/caricaturas/lucas.jpg')); assert.equal(lucas.name,'Lucas');
+  await val(`document.querySelector('#portrait-close').click()`);
+  assert.equal(state.width,state.viewport); assert.equal(state.cards,14); assert.equal(state.slots,3); assert.equal(state.waiting,3);
   assert.ok(state.closed && state.formHidden); assert.ok(state.buttonHeight>=44); assert.ok(parseFloat(state.cardSize)>=18);
   await val(`document.querySelector('#snow-toggle').click()`);
   assert.equal(await val(`document.querySelector('#snow-toggle').getAttribute('aria-pressed')`),'false');
@@ -56,7 +67,7 @@ try {
   assert.equal(await val(`document.querySelector('#snow-toggle').disabled`),true);
   assert.equal(await val(`document.querySelector('#snow-toggle').textContent`),'Neve pausada: movimento reduzido');
   console.log('Controle da neve e movimento reduzido verificados.');
-  assert.equal(await val(`document.querySelectorAll('.person .portrait-button').length`),13);
+  assert.equal(await val(`document.querySelectorAll('.person .portrait-button').length`),14);
   await call('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});
   await checkPodium();
   await call('Page.bringToFront');
