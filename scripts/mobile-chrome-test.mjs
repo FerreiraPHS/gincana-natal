@@ -2,13 +2,17 @@ import { spawn } from 'node:child_process';
 import { mkdtemp, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { access } from 'node:fs/promises';
 
 export async function mobileChrome(run) {
   const dir=await mkdtemp(path.join(os.tmpdir(),'onca-chrome-'));
-  const chrome=spawn('C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless=new','--no-first-run','--remote-debugging-port=0',`--user-data-dir=${dir}`,'about:blank'],{stdio:['ignore','ignore','pipe']});
+  const executable=process.env.CHROME_PATH || (process.platform==='win32' ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : '/usr/bin/google-chrome');
+  await access(executable).catch(async error=>{await rm(dir,{recursive:true,force:true});throw new Error(`Chrome not found at ${executable}; set CHROME_PATH`,{cause:error});});
+  const chrome=spawn(executable,['--headless=new','--no-first-run',...(process.platform==='linux'?['--no-sandbox']:[]),'--remote-debugging-port=0',`--user-data-dir=${dir}`,'about:blank'],{stdio:['ignore','ignore','pipe']});
+  const exited=new Promise(resolve=>{chrome.once('exit',resolve);chrome.once('error',resolve)});
   let output=''; chrome.stderr.on('data',x=>output+=x);
   try {
-    for(let i=0;i<100&&!output.includes('DevTools listening on');i++) await new Promise(r=>setTimeout(r,100));
+    for(let i=0;i<100&&!output.includes('DevTools listening on')&&chrome.exitCode===null;i++) await new Promise(r=>setTimeout(r,100));
     const ws=output.match(/DevTools listening on (ws:\/\/\S+)/)?.[1]; if(!ws) throw new Error('Chrome did not start: '+output);
     const base=ws.replace('ws://','http://').split('/devtools/')[0];
     const target=await (await fetch(base+'/json/new?about:blank',{method:'PUT'})).json();
@@ -20,6 +24,6 @@ export async function mobileChrome(run) {
     const navigate=async url=>{await call('Page.navigate',{url:'about:blank'});await waitFor(()=>evaluate('location.href === "about:blank"'));await call('Page.navigate',{url});await waitFor(()=>evaluate('document.readyState === "complete" && location.href !== "about:blank"'))};
     const waitFor=async predicate=>{for(let i=0;i<100;i++){if(await predicate())return;await new Promise(r=>setTimeout(r,100))}throw new Error('Timed out waiting for browser state: '+await evaluate('location.href+" "+document.body.innerText'))};
     await run({call,evaluate,navigate,waitFor});socket.close();
-  } finally {chrome.kill();await new Promise(r=>chrome.once('exit',r));await rm(dir,{recursive:true,force:true,maxRetries:10,retryDelay:200});}
+  } finally {chrome.kill();await exited;await rm(dir,{recursive:true,force:true,maxRetries:10,retryDelay:200});}
 }
 
