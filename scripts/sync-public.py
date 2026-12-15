@@ -1,0 +1,59 @@
+"""Project confirmed bot events into public data. Never copy the private state."""
+import json, os, re, shutil, subprocess, sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / 'src/data/public.json'
+BOT = Path(os.environ.get('GINCANA_BOT_ROOT', r'C:/Users/ferre/.orca/bots/gincana-de-natal'))
+
+def project(public, state, event):
+    day = event['dia']
+    if not re.fullmatch(r'2026-12-(1[5-9]|2[0-4])', day):
+        raise ValueError('data inválida')
+    info = state.get('dias', {}).get(day, {})
+    kind = event['tipo']
+    if kind not in ('tarefa', 'resultado') or not info.get(kind + '_enviada_id'):
+        raise ValueError('envio não confirmado')
+    number = str(int(day[-2:]))
+    output = public.setdefault('dias', {}).setdefault(number, {})
+    if kind == 'tarefa':
+        text = event.get('texto', '').strip()
+        if not text or re.search(r'gabarito|n[aã]o enviar|@g\.us|@s\.whatsapp\.net|(?<!\d)\d{10,}(?!\d)', text, re.I):
+            raise ValueError('texto vazio ou com conteúdo privado')
+        output['titulo'] = text.splitlines()[0][:120]
+        output['texto'] = text
+    if kind == 'resultado':
+        names = state.get('participantes', {})
+        allowed = set(public['participantes'])
+        scores = {}
+        for item in info.get('pontos', []):
+            name = names.get(item.get('numero'))
+            value = item.get('pontos')
+            if name in allowed and isinstance(value, int) and not isinstance(value, bool):
+                scores[name] = scores.get(name, 0) + value
+        output['pontos'] = scores
+    return public
+
+def main():
+    event = json.load(sys.stdin)
+    state = json.loads((BOT/'gincana/estado.json').read_text(encoding='utf-8'))
+    public = json.loads(DATA.read_text(encoding='utf-8'))
+    public = project(public, state, event)
+    files = ['src/data/public.json']
+    panel = BOT/'gincana/midia/dia21/painel.png'
+    image = event.get('imagem')
+    if event['tipo'] == 'tarefa' and event['dia'] == '2026-12-21' and image and Path(image).resolve() == panel.resolve() and panel.is_file():
+        target = ROOT/'public/tarefas/dia21.png'
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(panel, target)
+        public['dias']['21']['imagem'] = 'tarefas/dia21.png'
+        files.append('public/tarefas/dia21.png')
+    DATA.write_text(json.dumps(public, ensure_ascii=False, indent=2)+'\n',encoding='utf-8')
+    subprocess.run(['git','add','--',*files],cwd=ROOT,check=True,timeout=10)
+    diff = subprocess.run(['git','diff','--cached','--quiet','--',*files],cwd=ROOT,timeout=10)
+    if diff.returncode == 1:
+        subprocess.run(['git','commit','--only','-m','Atualiza gincana após envio confirmado','--',*files],cwd=ROOT,check=True,timeout=15)
+        subprocess.run(['git','push','origin','main'],cwd=ROOT,check=True,timeout=20)
+    elif diff.returncode != 0: raise RuntimeError('falha ao verificar alterações')
+
+if __name__ == '__main__': main()

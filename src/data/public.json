@@ -16,7 +16,15 @@
   ],
   "dias": {},
   "imagens": {
+    "Fabiana": "caricaturas/fabiana.jpg",
+    "João": "caricaturas/joao.jpg",
+    "Júlia": "caricaturas/julia.jpg",
+    "Luciana": "caricaturas/luciana.jpg",
+    "Vó Nelcinda": "caricaturas/vo-nelcinda.jpg",
     "Arthur": "caricaturas/arthur.jpg",
-    "Amanda": "caricaturas/amanda.jpg"
+    "Amanda": "caricaturas/amanda.jpg",
+    "André": "caricaturas/andre.jpg",
+    "Cris": "caricaturas/cris.jpg",
+    "Fernando": "caricaturas/fernando.jpg"
   }
 }
