@@ -15,7 +15,12 @@
     "Pablo",
     "Lucas"
   ],
-  "dias": {},
+  "dias": {
+    "15": {
+      "titulo": "🎄 *Gincana de Natal, dia 1: Elfo por um dia* 🧝",
+      "texto": "🎄 *Gincana de Natal, dia 1: Elfo por um dia* 🧝\nFamília, começou! Transforme uma foto sua em ajudante do Papai Noel.\n\nComo fazer (grátis):\n1. Abra o Gemini ou o ChatGPT e entre com sua conta.\nGemini: https://gemini.google.com\nChatGPT: https://chatgpt.com\n2. Toque no + e envie uma foto sua, com o rosto bem visível.\n3. Copie a próxima mensagem e cole lá. 👇"
+    }
+  },
   "imagens": {
     "Fabiana": "caricaturas/fabiana.jpg",
     "João": "caricaturas/joao.jpg",
