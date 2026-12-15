@@ -110,15 +110,12 @@ test('Pages Functions and D1 with a local OIDC provider', {timeout:180000}, asyn
       await navigate(`${origin}/sorteio/convite#short`);
       assert.equal(await evaluate("document.querySelector('#join').disabled"),true);
       assert.match(await evaluate("document.querySelector('#invalid').innerText"),/link completo/);
-      await evaluate("document.querySelector('#invite-link').value='https://example.com/sorteio/convite#not-our-invite'; document.querySelector('#paste-invite').requestSubmit()");
-      assert.equal(await evaluate("document.querySelector('#join').disabled"),true);
-      const ownLink = origin + '/sorteio/convite#' + secret;
-      await evaluate("document.querySelector('#invite-link').value=" + JSON.stringify(ownLink) + ";document.querySelector('#paste-invite').requestSubmit()");
-      assert.equal(await evaluate("document.querySelector('#join').disabled"),false);
-      assert.equal(await evaluate("document.querySelector('#paste-invite').hidden"),true);
+      assert.equal(await evaluate("document.querySelector('#invite-sign-in').hidden"),true);
+      assert.equal(await evaluate("document.querySelector('#invite-link, #paste-invite') === null"),true);
       subject='Mobile';
       await navigate(`${origin}/sorteio/convite#${secret}`);
       assert.equal(await evaluate("document.querySelector('#join').disabled"),false);
+      assert.equal(await evaluate("document.querySelector('#invite-sign-in').hidden"),false);
       const rect=await evaluate("(()=>{const r=document.querySelector('#join').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()");
       await browser.call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[rect]});
       await browser.call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
