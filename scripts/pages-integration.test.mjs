@@ -95,6 +95,12 @@ test('Pages Functions and D1 with a local OIDC provider', {timeout:180000}, asyn
       await navigate(`${origin}/sorteio/convite#short`);
       assert.equal(await evaluate("document.querySelector('#join').disabled"),true);
       assert.match(await evaluate("document.querySelector('#invalid').innerText"),/link completo/);
+      await evaluate("document.querySelector('#invite-link').value='https://example.com/sorteio/convite#not-our-invite'; document.querySelector('#paste-invite').requestSubmit()");
+      assert.equal(await evaluate("document.querySelector('#join').disabled"),true);
+      const ownLink = origin + '/sorteio/convite#' + secret;
+      await evaluate("document.querySelector('#invite-link').value=" + JSON.stringify(ownLink) + ";document.querySelector('#paste-invite').requestSubmit()");
+      assert.equal(await evaluate("document.querySelector('#join').disabled"),false);
+      assert.equal(await evaluate("document.querySelector('#paste-invite').hidden"),true);
       subject='Mobile';
       await navigate(`${origin}/sorteio/convite#${secret}`);
       assert.equal(await evaluate("document.querySelector('#join').disabled"),false);
@@ -117,6 +123,8 @@ test('Pages Functions and D1 with a local OIDC provider', {timeout:180000}, asyn
     subject='Too late';const last=(await login(secret2)).headers.get('set-cookie').split(';')[0];assert.match(await page(last),/encerradas/);
     const check=wr('d1','execute','onca-test','--local','--json','--command','SELECT count(*) n,count(DISTINCT giver) g,count(DISTINCT recipient) r,sum(giver=recipient) self FROM draw_pairs');assert.equal(check.status,0);const expected=racing.status===303?5:4;assert.deepEqual(JSON.parse(check.stdout)[0].results[0],{n:expected,g:expected,r:expected,self:0});
     const result=await post('reveal',alice,ac);const first=await result.text();const secondResult=await (await post('reveal',alice,ac)).text();assert.equal(first,secondResult);
+    const closedInvitePage = await fetch(origin + '/sorteio/convite');
+    assert.match(await closedInvitePage.text(), /Inscri.*encerradas/);
     const finalAdmin=await (await fetch(`${origin}/sorteio/admin`,{headers:{cookie:paulo}})).text();assert.match(finalAdmin,/Quem João \(neto\) vai presentear<\/h3><p class="result">[^<]+/);assert.match(finalAdmin,/Ver quem eu tirei/);assert.doesNotMatch(finalAdmin,/id="own-result"/);
 
     const logout=await post('logout',paulo,pc);
