@@ -7,6 +7,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { generateKeyPair, exportJWK, SignJWT } from 'jose';
 import path from 'node:path';
 import os from 'node:os';
+import { mobileChrome } from './mobile-chrome-test.mjs';
 
 test('Pages Functions and D1 with a local OIDC provider', {timeout:90000}, async () => {
   const root=process.cwd();
@@ -56,10 +57,30 @@ test('Pages Functions and D1 with a local OIDC provider', {timeout:90000}, async
     const paulo=(await login()).headers.get('set-cookie').split(';')[0];
     const admin=await (await fetch(`${origin}/sorteio/admin`,{headers:{cookie:paulo}})).text();const pc=getcsrf(admin);
     const inviteResponse=await post('admin/invite',paulo,pc);assert.equal(inviteResponse.status,200);const secret=(await inviteResponse.text()).match(/convite#([A-Za-z0-9_-]{43})/)[1];
+    await mobileChrome(async browser=>{
+      const {navigate,evaluate,waitFor}=browser;
+      await navigate(`${origin}/sorteio/convite`);
+      assert.equal(await evaluate("document.querySelector('#join').disabled"),true);
+      assert.match(await evaluate("document.querySelector('#invalid').innerText"),/link completo/);
+      await navigate(`${origin}/sorteio/convite#short`);
+      assert.equal(await evaluate("document.querySelector('#join').disabled"),true);
+      assert.match(await evaluate("document.querySelector('#invalid').innerText"),/link completo/);
+      subject='Mobile';
+      await navigate(`${origin}/sorteio/convite#${secret}`);
+      assert.equal(await evaluate("document.querySelector('#join').disabled"),false);
+      const rect=await evaluate("(()=>{const r=document.querySelector('#join').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()");
+      await browser.call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[rect]});
+      await browser.call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+      await waitFor(async()=>/Participe do sorteio/.test(await evaluate('document.body.innerText')));
+      await navigate(`${origin}/sorteio/`);
+      assert.match(await evaluate('document.body.innerText'),/Participe do sorteio/);
+    });
+    await mobileChrome(async ({navigate,evaluate,waitFor})=>{subject='Normal';await navigate(`${origin}/sorteio/`);await evaluate("document.querySelector('a[href=\"/sorteio/login\"]').click()");await waitFor(async()=>/convite v.lido/.test(await evaluate('document.body.innerText')));});
     subject='Alice';let noInvite=(await login()).headers.get('set-cookie').split(';')[0];assert.match(await page(noInvite),/convite/);assert.equal((await fetch(`${origin}/sorteio/admin`,{headers:{cookie:noInvite}})).status,403);
     let alice=(await login(secret)).headers.get('set-cookie').split(';')[0];let ac=getcsrf(await page(alice));assert.equal((await post('request',alice,'wrong')).status,403);assert.equal((await post('request',alice,ac)).status,303);assert.equal((await post('request',alice,ac)).status,303);
     subject='Bob';let bob=(await login(secret)).headers.get('set-cookie').split(';')[0];let bc=getcsrf(await page(bob));
     assert.equal((await post('admin/revoke',paulo,pc)).status,303);assert.equal((await post('request',bob,bc)).status,403);assert.equal((await login(secret)).status,403);
+    await mobileChrome(async ({navigate,evaluate,waitFor})=>{await navigate(`${origin}/sorteio/convite#${secret}`);assert.equal(await evaluate("document.querySelector('#join').disabled"),false);await evaluate("document.querySelector('#join').click()");await waitFor(async()=>/revogado ou . inv.lido/.test(await evaluate('document.body.innerText')));});
     const second=await post('admin/invite',paulo,pc);const secret2=(await second.text()).match(/convite#([A-Za-z0-9_-]{43})/)[1];bob=(await login(secret2)).headers.get('set-cookie').split(';')[0];bc=getcsrf(await page(bob));assert.equal((await post('request',bob,bc)).status,303);
     subject='Late';let late=(await login(secret2)).headers.get('set-cookie').split(';')[0];let lc=getcsrf(await page(late));
     const [opens, racing]=await Promise.all([Promise.all(Array.from({length:5},()=>post('admin/open',paulo,pc))),post('request',late,lc)]);assert.equal(opens.filter(x=>x.status===303).length,1);assert.ok([303,403,400].includes(racing.status));
