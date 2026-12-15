@@ -71,7 +71,7 @@ test('Pages Functions and D1 with a local OIDC provider', {timeout:180000}, asyn
     const ri=await rehearsalPost('admin/invite',rp,rc);const rehearsalSecret=(await ri.text()).match(/ensaio\/convite#([A-Za-z0-9_-]{43})/)[1];
     rp=await rehearsalLogin(rehearsalSecret);const joinPage=await (await fetch(`${origin}/ensaio/`,{headers:{cookie:rp}})).text();rc=getcsrf(joinPage);assert.match(joinPage,/Confirmar/);assert.equal((await rehearsalPost('request',rp,rc)).status,303);
     assert.equal((await rehearsalPost('admin/open',rp,rc)).status,303);
-    const revealed=await (await rehearsalPost('reveal',rp,rc)).text();assert.match(revealed,/Seu amigo/);assert.equal(revealed,await (await rehearsalPost('reveal',rp,rc)).text());
+    const revealed=await (await rehearsalPost('reveal',rp,rc)).text();assert.match(revealed,/Você tirou<\/h2><p class="result">[^<]+/);assert.doesNotMatch(revealed,/id="special-result"/);assert.equal(revealed,await (await rehearsalPost('reveal',rp,rc)).text());
     const productionSnapshot=wr('d1','execute','onca-test','--local','--json','--command','SELECT opened,(SELECT count(*) FROM draw_people) AS people,(SELECT count(*) FROM draw_pairs) AS pairs FROM settings WHERE id=1');assert.deepEqual(JSON.parse(productionSnapshot.stdout)[0].results[0],{opened:0,people:2,pairs:0});
     subject='intruder';const intruder=await rehearsalLogin();assert.equal((await fetch(`${origin}/ensaio/admin`,{headers:{cookie:intruder}})).status,403);subject='fake-paulo';
     const paulo=(await login()).headers.get('set-cookie').split(';')[0];
@@ -117,7 +117,7 @@ test('Pages Functions and D1 with a local OIDC provider', {timeout:180000}, asyn
     subject='Too late';const last=(await login(secret2)).headers.get('set-cookie').split(';')[0];assert.match(await page(last),/encerradas/);
     const check=wr('d1','execute','onca-test','--local','--json','--command','SELECT count(*) n,count(DISTINCT giver) g,count(DISTINCT recipient) r,sum(giver=recipient) self FROM draw_pairs');assert.equal(check.status,0);const expected=racing.status===303?5:4;assert.deepEqual(JSON.parse(check.stdout)[0].results[0],{n:expected,g:expected,r:expected,self:0});
     const result=await post('reveal',alice,ac);const first=await result.text();const secondResult=await (await post('reveal',alice,ac)).text();assert.equal(first,secondResult);
-    const finalAdmin=await (await fetch(`${origin}/sorteio/admin`,{headers:{cookie:paulo}})).text();assert.match(finalAdmin,/Resultado de Jo/);
+    const finalAdmin=await (await fetch(`${origin}/sorteio/admin`,{headers:{cookie:paulo}})).text();assert.match(finalAdmin,/Quem João \(neto\) vai presentear<\/h3><p class="result">[^<]+/);assert.match(finalAdmin,/Ver quem eu tirei/);assert.doesNotMatch(finalAdmin,/id="own-result"/);
 
     const logout=await post('logout',paulo,pc);
     assert.equal(logout.status,303);
