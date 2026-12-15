@@ -1,0 +1,43 @@
+---
+const base = import.meta.env.BASE_URL;
+---
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Teste do sorteio | Gincana de Natal</title>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">GINCANA DE NATAL · AMBIENTE DE TESTE</p>
+    <h1>Teste do <em>sorteio.</em></h1>
+    <p>Esta página usa participantes fictícios. O resultado é apenas um teste e não vale para o sorteio oficial.</p>
+    <p id="sorteio-status" role="status">Não foi possível carregar o teste. Tente novamente mais tarde.</p>
+    <form id="sorteio-form" data-envelopes={`${base}teste-sorteio/envelopes-publicos.json`} hidden>
+      <label for="sorteio-nome">Seu nome</label>
+      <select id="sorteio-nome" required><option value="">Selecione seu nome</option></select>
+      <label for="sorteio-codigo">Seu código individual</label>
+      <p>Digite o código recebido de Paulo para descobrir quem você tirou.</p>
+      <input id="sorteio-codigo" type="password" autocomplete="off" spellcheck="false" required />
+      <button type="submit">Revelar meu amigo</button>
+      <p id="sorteio-resultado" role="status" aria-live="polite"></p>
+    </form>
+    <script type="module" is:inline src={`${base}sorteio.js`}></script>
+  </main>
+</body>
+</html>
+<style>
+  :global(*) { box-sizing: border-box; }
+  :global(body) { margin: 0; background: #101d1a; color: #f8f1e5; font-family: system-ui, sans-serif; }
+  main { max-width: 620px; margin: 0 auto; padding: clamp(32px, 8vw, 80px) 24px; }
+  .eyebrow { color: #d4b87e; font-size: 13px; font-weight: 700; letter-spacing: .12em; }
+  h1 { font-family: Georgia, serif; font-weight: 500; font-size: clamp(38px, 8vw, 58px); line-height: 1.1; }
+  em { color: #d4b87e; }
+  p { color: #cbd3c9; line-height: 1.6; font-size: 17px; }
+  label { display: block; margin: 20px 0 8px; }
+  select, input { display: block; width: 100%; padding: 12px; border: 1px solid #a99b7c; background: #f6f1e8; color: #10201a; font-size: 16px; }
+  button { margin-top: 18px; min-height: 48px; border: 0; background: #c9ad76; color: #10201a; padding: 14px 20px; font-size: 16px; font-weight: 700; cursor: pointer; }
+  #sorteio-resultado { color: #f2d7a1; font-weight: 700; overflow-wrap: anywhere; }
+</style>
