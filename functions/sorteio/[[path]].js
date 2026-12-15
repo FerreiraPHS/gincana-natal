@@ -43,7 +43,8 @@ export async function onRequest({request, env}) {
       return redirect('/sorteio/',cookie(id));
     }
     if (request.method === 'POST' && url.pathname === '/sorteio/request') {
-      if (current?.kind !== 'user' || request.headers.get('origin') !== env.PUBLIC_ORIGIN || Number(request.headers.get('content-length') || 0)>1024) return html(403,'<p>Solicitação inválida.</p>');
+      const origin = request.headers.get('origin'), site = request.headers.get('sec-fetch-site');
+      if (current?.kind !== 'user' || (origin && origin !== 'null' && origin !== env.PUBLIC_ORIGIN) || (site && site !== 'same-origin' && site !== 'none') || Number(request.headers.get('content-length') || 0)>1024) return html(403,'<p>Solicitação inválida.</p>');
       const body=await request.text(); if (body.length>1024 || new URLSearchParams(body).get('csrf')!==current.csrf) return html(403,'<p>Solicitação inválida.</p>');
       await db.prepare('INSERT OR IGNORE INTO pending_accounts(google_sub,created) SELECT ?,? WHERE (SELECT opened FROM settings WHERE id=1)=0').bind(current.sub,Date.now()).run();
       return html(200,'<p>Solicitação recebida. O organizador precisa verificar sua conta pessoalmente.</p>');
