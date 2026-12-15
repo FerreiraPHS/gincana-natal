@@ -1,4 +1,4 @@
-name: Deploy Pages
+name: Build and test
 on:
   push:
     branches: [main]
@@ -7,10 +7,8 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
-  group: pages-${{ github.event_name == 'pull_request' && github.event.pull_request.number || 'production' }}
+  group: build-test-${{ github.event_name == 'pull_request' && github.event.pull_request.number || 'main' }}
   cancel-in-progress: true
 jobs:
   build:
@@ -28,16 +26,3 @@ jobs:
       - run: node --test scripts/*.test.mjs
       - run: node --test backend/*.test.mjs
       - run: python3 -m unittest discover -s scripts -p 'test*.py'
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
-  deploy:
-    if: github.event_name != 'pull_request'
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
