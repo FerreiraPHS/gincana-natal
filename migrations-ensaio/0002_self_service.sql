@@ -2,7 +2,8 @@ ALTER TABLE sessions ADD COLUMN display_name TEXT;
 ALTER TABLE sessions ADD COLUMN invite_digest TEXT;
 CREATE TABLE draw_people (id INTEGER PRIMARY KEY, name TEXT NOT NULL COLLATE NOCASE UNIQUE, google_sub TEXT UNIQUE, special INTEGER NOT NULL DEFAULT 0 CHECK(special IN (0,1)));
 
-INSERT INTO draw_people(name,special) VALUES ('João (neto)',1);
+INSERT INTO draw_people(name,special) VALUES ('Convidado ficticio A',1);
+INSERT INTO draw_people(name) VALUES ('Convidado ficticio B');
 CREATE TABLE draw_invite (id INTEGER PRIMARY KEY CHECK(id=1), digest TEXT NOT NULL);
 CREATE TABLE draw_pairs (giver INTEGER PRIMARY KEY REFERENCES draw_people(id), recipient INTEGER NOT NULL UNIQUE REFERENCES draw_people(id), CHECK(giver<>recipient));
 CREATE TRIGGER draw_people_insert BEFORE INSERT ON draw_people WHEN (SELECT opened FROM settings WHERE id=1)=1 BEGIN SELECT RAISE(ABORT,'registration closed'); END;

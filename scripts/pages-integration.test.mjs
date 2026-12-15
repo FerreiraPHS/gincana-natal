@@ -58,6 +58,7 @@ test('Pages Functions and D1 with a local OIDC provider', {timeout:180000}, asyn
     const getcsrf=s=>s.match(/name="csrf" value="([^"]+)"/)[1];
     // Isolated rehearsal: the same Google callback must choose the rehearsal
     // only for its own cookie and state, while production remains closed.
+    const fictional=wr('d1','execute','ensaio-test','--local','--json','--command',"SELECT count(*) AS n FROM draw_people WHERE name LIKE 'Convidado ficticio %'");assert.equal(JSON.parse(fictional.stdout)[0].results[0].n,2);
     const rehearsalLogin=async invite=>{
       const a=await fetch(`${origin}/ensaio/login`,invite?{method:'POST',body:new URLSearchParams({invite}),redirect:'manual'}:{redirect:'manual'});
       assert.equal(a.status,303);const temp=a.headers.get('set-cookie').split(';')[0];assert.match(temp,/^__Host-onca-ensaio=/);

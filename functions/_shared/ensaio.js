@@ -34,5 +34,6 @@ export async function runRehearsal(context, handler, callback = false) {
   let body = await response.text();
   body = body.replaceAll('/sorteio/', '/ensaio/').replaceAll('/sorteio"', '/ensaio"');
   body = body.replace('GINCANA DE NATAL</p>', 'ENSAIO FICTICIO - GINCANA DE NATAL</p>').replace('<h1>Amigo da Onça</h1>', '<h1>Ensaio do Amigo da Onça</h1><p>Este ambiente e ficticio e nao altera o sorteio da familia.</p>');
+  body = body.replaceAll('Jo\u00e3o (neto)', 'convidado fict\u00edcio A').replaceAll('Jo\u00e3o recebe', 'O convidado fict\u00edcio A recebe');
   return new Response(body, {status:response.status, headers:outHeaders});
 }
