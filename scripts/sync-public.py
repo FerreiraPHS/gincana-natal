@@ -50,7 +50,7 @@ def project(public, state, event):
     return public
 
 def main():
-    event = json.load(sys.stdin)
+    event = json.loads(sys.stdin.buffer.read().decode('utf-8'))
     state = json.loads((BOT/'gincana/estado.json').read_text(encoding='utf-8'))
     public = json.loads(DATA.read_text(encoding='utf-8'))
     public = project(public, state, event)

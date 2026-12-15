@@ -22,7 +22,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: node --test scripts/*.test.mjs
-      - run: python3 -m unittest discover -s scripts -p test_ranking.py
+      - run: python3 -m unittest discover -s scripts -p 'test*.py'
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
