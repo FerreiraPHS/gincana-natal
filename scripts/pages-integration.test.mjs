@@ -62,9 +62,9 @@ test('Pages Functions and D1 with a local OIDC provider', {timeout:90000}, async
     assert.equal((await post('admin/revoke',paulo,pc)).status,303);assert.equal((await post('request',bob,bc)).status,403);assert.equal((await login(secret)).status,403);
     const second=await post('admin/invite',paulo,pc);const secret2=(await second.text()).match(/convite#([A-Za-z0-9_-]{43})/)[1];bob=(await login(secret2)).headers.get('set-cookie').split(';')[0];bc=getcsrf(await page(bob));assert.equal((await post('request',bob,bc)).status,303);
     subject='Late';let late=(await login(secret2)).headers.get('set-cookie').split(';')[0];let lc=getcsrf(await page(late));
-    const opens=await Promise.all(Array.from({length:5},()=>post('admin/open',paulo,pc)));assert.equal(opens.filter(x=>x.status===303).length,1);
-    assert.equal((await post('request',late,lc)).status,403);
-    const check=wr('d1','execute','onca-test','--local','--json','--command','SELECT count(*) n,count(DISTINCT giver) g,count(DISTINCT recipient) r,sum(giver=recipient) self FROM draw_pairs');assert.equal(check.status,0);assert.deepEqual(JSON.parse(check.stdout)[0].results[0],{n:4,g:4,r:4,self:0});
+    const [opens, racing]=await Promise.all([Promise.all(Array.from({length:5},()=>post('admin/open',paulo,pc))),post('request',late,lc)]);assert.equal(opens.filter(x=>x.status===303).length,1);assert.ok([303,403,400].includes(racing.status));
+    subject='Too late';const last=(await login(secret2)).headers.get('set-cookie').split(';')[0];assert.match(await page(last),/encerradas/);
+    const check=wr('d1','execute','onca-test','--local','--json','--command','SELECT count(*) n,count(DISTINCT giver) g,count(DISTINCT recipient) r,sum(giver=recipient) self FROM draw_pairs');assert.equal(check.status,0);const expected=racing.status===303?5:4;assert.deepEqual(JSON.parse(check.stdout)[0].results[0],{n:expected,g:expected,r:expected,self:0});
     const result=await post('reveal',alice,ac);const first=await result.text();const secondResult=await (await post('reveal',alice,ac)).text();assert.equal(first,secondResult);
     const finalAdmin=await (await fetch(`${origin}/sorteio/admin`,{headers:{cookie:paulo}})).text();assert.match(finalAdmin,/Resultado de Jo/);
 
