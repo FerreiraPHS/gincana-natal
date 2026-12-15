@@ -3,8 +3,9 @@ import * as oidc from 'openid-client';
 const random = () => oidc.randomState();
 const hash = async value => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))), b => b.toString(16).padStart(2,'0')).join('');
 const escape = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const page = body => `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Amigo da onça</title><style>body{margin:0;background:#10201a;color:#f8f1e5;font:18px system-ui;line-height:1.6}main{max-width:36rem;margin:8vh auto;padding:24px}h1{font-family:Georgia;font-size:2.5rem}a,button{display:inline-block;background:#c9ad76;color:#10201a;padding:14px 20px;border:0;font-size:17px;font-weight:bold;border-radius:4px}form{margin:1.5em 0}.result{font-size:1.5rem;color:#f2d7a1}</style><main><h1>Amigo da onça</h1>${body}<p>Presente acima de R$ 50,00</p></main></html>`;
-const headers = {'Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"};
+const page = body => `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Amigo da Onça | Gincana de Natal</title><style>
+*{box-sizing:border-box}body{margin:0;background:#0b201a;color:#fbf3e2;font:18px/1.55 system-ui,sans-serif;background-image:radial-gradient(circle at 12% 10%,#c8aa6c44 1px,transparent 2px),radial-gradient(circle at 85% 20%,#fff8 1px,transparent 2px);background-size:90px 90px,120px 120px}main{max-width:680px;margin:4vh auto;padding:clamp(24px,6vw,56px);background:#17362a;border:1px solid #c9a765;outline:1px solid #7d2433;outline-offset:-10px;box-shadow:0 20px 60px #0006}h1{font:500 clamp(2.6rem,8vw,4rem)/1.05 Georgia,serif;margin:.3em 0;color:#f7e4ba}h2{font:1.6rem Georgia,serif;color:#f2d7a1}.eyebrow{font-size:.8rem;letter-spacing:.18em;color:#dfc085;font-weight:700}.gift{font-size:2rem}a,button{display:inline-block;background:#d4b579;color:#14271c;padding:14px 22px;border:0;font:700 1rem system-ui;border-radius:4px;cursor:pointer;text-decoration:none;min-height:50px}a.back,a.secondary{background:transparent;color:#f1d9a6;border:1px solid #b89a64}a.back{margin-top:2rem}button:hover,a:hover{filter:brightness(1.15)}:focus-visible{outline:3px solid #fff;outline-offset:4px}form{margin:1.5em 0}textarea{width:100%;min-height:240px;padding:12px;font:16px/1.5 system-ui;border:2px solid #c9a765;border-radius:4px}label{display:block;font-weight:700;margin-bottom:8px}.result{font:2rem Georgia,serif;color:#f4d99c;overflow-wrap:anywhere}.note{color:#d4d9c9}small{color:#d4d9c9}hr{border:0;border-top:1px solid #a98d5b;margin:2em 0}</style><main><span class="gift" aria-hidden="true">&#10022;</span><p class="eyebrow">GINCANA DE NATAL</p><h1>Amigo da Onça</h1>${body}<hr><small>Presente acima de R$ 50,00</small><br><a class="back" href="/">&#8592; Voltar para a gincana</a></main></html>`;
+const headers = {'Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"};
 const html = (status, body) => new Response(page(body), {status,headers:{...headers,'Content-Type':'text/html; charset=utf-8'}});
 const redirect = (location, cookie) => new Response(null,{status:303,headers:{...headers,Location:location,...(cookie ? {'Set-Cookie':cookie}: {})}});
 const cookie = token => `__Host-onca=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=3600`;
@@ -17,37 +18,92 @@ export async function onRequest({request, env}) {
   const sessionId = token ? await hash(token) : '';
   try {
     const current = sessionId ? await db.prepare('SELECT * FROM sessions WHERE id=? AND expires>?').bind(sessionId,Date.now()).first() : null;
+    const person = current?.kind === 'user' ? await db.prepare('SELECT id,name FROM draw_people WHERE google_sub=?').bind(current.sub).first() : null;
+    const organizer = current?.kind === 'user' && !!(await db.prepare("SELECT id FROM participants WHERE name='Paulo' AND google_sub=?").bind(current.sub).first());
+    const csrfInput = `<input type="hidden" name="csrf" value="${escape(current?.csrf || '')}">`;
+    const settings = await db.prepare('SELECT opened FROM settings WHERE id=1').first();
+    if (request.method === 'GET' && url.pathname === '/sorteio/convite') return html(200,`<h2>Você foi convidado!</h2><p>O convite permite se inscrever no Amigo da Onça. Entre com Google para continuar.</p><form method="post" action="/sorteio/login"><input type="hidden" name="invite" id="invite"><button id="join" disabled>Entrar com Google</button></form><p id="invalid">Abra o link completo do convite para continuar.</p><script>const token=location.hash.slice(1); history.replaceState(null,'',location.pathname); if (/^[A-Za-z0-9_-]{43}$/.test(token)) { document.getElementById('invite').value=token; document.getElementById('join').disabled=false; document.getElementById('invalid').hidden=true; }</script>`);
     if (request.method === 'GET' && (url.pathname === '/sorteio' || url.pathname === '/sorteio/')) {
-      if (current?.kind !== 'user') return html(200,'<p>Entre com sua conta Google para consultar seu resultado.</p><a href="/sorteio/login">Entrar com Google</a>');
-      const user = await db.prepare('SELECT id FROM participants WHERE google_sub=?').bind(current.sub).first();
-      if (!user) return html(200,`<p>Esta conta ainda não foi aprovada. Peça ao organizador para verificar sua conta pessoalmente.</p><form method="post" action="/sorteio/request"><input type="hidden" name="csrf" value="${escape(current.csrf)}"><button>Solicitar aprovação</button></form>`);
-      const result = await db.prepare('SELECT r.name FROM participants g JOIN assignments a ON a.giver=g.id JOIN participants r ON r.id=a.recipient JOIN settings s ON s.id=1 AND s.opened=1 WHERE g.google_sub=?').bind(current.sub).first();
-      return html(200,result ? `<p>Você tirou:</p><p class="result">${escape(result.name)}</p>` : '<p>O sorteio ainda está fechado.</p>');
+      if (current?.kind !== 'user') return html(200,'<p>Entre para acompanhar seu sorteio.</p><a href="/sorteio/login">Entrar com Google</a><p class="note">Para se inscrever, use o convite compartilhado por Paulo.</p>');
+      const adminLink=organizer ? '<p><a class="secondary" href="/sorteio/admin">Painel do organizador</a></p>' : '';
+      if (!person) {
+        if (settings.opened) return html(200,'<h2>Inscrições encerradas</h2><p>O sorteio já foi aberto e não aceita novas inscrições.</p>');
+        if (!current.invite_digest || !(await db.prepare('SELECT id FROM draw_invite WHERE id=1 AND digest=?').bind(current.invite_digest).first())) return html(200,`<p>Para se inscrever, abra um convite válido de Paulo e entre novamente com Google.</p>${adminLink}`);
+        return html(200,`<h2>Participe do sorteio</h2><p>Seu nome no Google: <strong>${escape(current.display_name || '')}</strong></p><form method="post" action="/sorteio/request">${csrfInput}<button>Confirmar participação</button></form>${adminLink}`);
+      }
+      if (!settings.opened) return html(200,`<h2>Olá, ${escape(person.name)}!</h2><p>Você está participando. O sorteio ainda está fechado; volte depois que Paulo abrir.</p>${adminLink}`);
+      return html(200,`<h2>Olá, ${escape(person.name)}!</h2><p>O sorteio está aberto. Descubra seu amigo e guarde o segredo!</p><form method="post" action="/sorteio/reveal">${csrfInput}<button>Sortear</button></form>${adminLink}`);
     }
-    if (request.method === 'GET' && url.pathname === '/sorteio/login') {
+    if (request.method === 'GET' && url.pathname === '/sorteio/admin') {
+      if (!organizer) return html(403,'<p>Acesso restrito ao organizador.</p>');
+      const people=(await db.prepare('SELECT id,name,special,google_sub FROM draw_people ORDER BY name').all()).results;
+      let body='<h2>Painel do organizador</h2>';
+      if (!settings.opened) {
+        const active=await db.prepare('SELECT id FROM draw_invite WHERE id=1').first();
+        body+=`<p>Compartilhe o link privado com a família. Quem tiver o link pode se inscrever; ele não comprova participação no grupo.</p><form method="post" action="/sorteio/admin/invite">${csrfInput}<button>Gerar novo convite</button></form><p>${active?'Há um convite ativo. Gerar outro revoga o anterior.':'Nenhum convite ativo.'}</p>${active?`<form method="post" action="/sorteio/admin/revoke">${csrfInput}<button>Revogar convite</button></form>`:''}<h2>Inscritos</h2>`;
+        for (const p of people) body+=`<p>${escape(p.name)}${!p.special && p.google_sub!==current.sub ? ` <form method="post" action="/sorteio/admin/remove">${csrfInput}<input type="hidden" name="id" value="${p.id}"><button>Remover inscrição</button></form>` : ''}</p>`;
+        body+=`<p>Ao abrir, a lista é congelada e os pares são gerados uma única vez. João recebe o único nome restante para presentear; o resultado dele aparece apenas aqui.</p><form method="post" action="/sorteio/admin/open">${csrfInput}<button>Abrir sorteio</button></form>`;
+      } else {
+        const joao=await db.prepare("SELECT r.name FROM draw_people j JOIN draw_pairs a ON a.giver=j.id JOIN draw_people r ON r.id=a.recipient WHERE j.special=1").first();
+        body+=`<p>O sorteio está aberto e os pares são fixos.</p><h2>Resultado de João (neto)</h2><p>Repasse somente a ele o nome que sobrou para presentear:</p><p class="result">${escape(joao?.name || '')}</p>`;
+      }
+      return html(200,body+'<p><a class="secondary" href="/sorteio/">Voltar ao sorteio</a></p>');
+    }
+    if ((request.method === 'GET' || request.method === 'POST') && url.pathname === '/sorteio/login') {
+      let inviteDigest=null;
+      if (request.method === 'POST') { const raw=await request.text(); const secret=new URLSearchParams(raw).get('invite') || ''; if (raw.length>1024 || !/^[A-Za-z0-9_-]{43}$/.test(secret)) return html(400,'<p>Convite inválido.</p>'); inviteDigest=await hash(secret); if (!(await db.prepare('SELECT id FROM draw_invite WHERE id=1 AND digest=?').bind(inviteDigest).first())) return html(403,'<p>Este convite foi revogado ou é inválido.</p>'); }
       const verifier=oidc.randomPKCECodeVerifier(), state=oidc.randomState(), nonce=oidc.randomNonce(), id=random();
       const config=await oidc.discovery(new URL('https://accounts.google.com'),env.GOOGLE_CLIENT_ID,env.GOOGLE_CLIENT_SECRET,undefined,{execute:[oidc.enableNonRepudiationChecks]});
-      await db.batch([db.prepare('DELETE FROM sessions WHERE expires<?').bind(Date.now()),db.prepare('INSERT INTO sessions(id,kind,verifier,state,nonce,expires) VALUES (?,\'auth\',?,?,?,?)').bind(await hash(id),verifier,state,nonce,Date.now()+600000)]);
+      await db.batch([db.prepare('DELETE FROM sessions WHERE expires<?').bind(Date.now()),db.prepare('INSERT INTO sessions(id,kind,verifier,state,nonce,expires,invite_digest) VALUES (?,\'auth\',?,?,?,?,?)').bind(await hash(id),verifier,state,nonce,Date.now()+600000,inviteDigest)]);
       const location=oidc.buildAuthorizationUrl(config,{redirect_uri:`${env.PUBLIC_ORIGIN}/sorteio/callback`,scope:'openid profile',code_challenge:await oidc.calculatePKCECodeChallenge(verifier),code_challenge_method:'S256',state,nonce});
       return redirect(location.href,cookie(id));
     }
     if (request.method === 'GET' && url.pathname === '/sorteio/callback') {
-      const auth = await db.prepare("DELETE FROM sessions WHERE id=? AND kind='auth' AND expires>? RETURNING verifier,state,nonce").bind(sessionId,Date.now()).first();
+      const auth = await db.prepare("DELETE FROM sessions WHERE id=? AND kind='auth' AND expires>? RETURNING verifier,state,nonce,invite_digest").bind(sessionId,Date.now()).first();
       if (!auth) return html(400,'<p>Autenticação expirada. Tente novamente.</p>');
       const config=await oidc.discovery(new URL('https://accounts.google.com'),env.GOOGLE_CLIENT_ID,env.GOOGLE_CLIENT_SECRET,undefined,{execute:[oidc.enableNonRepudiationChecks]});
       const tokens=await oidc.authorizationCodeGrant(config,url,{pkceCodeVerifier:auth.verifier,expectedState:auth.state,expectedNonce:auth.nonce});
       const claims=tokens.claims();
       if (!Number.isFinite(claims?.exp) || claims.exp<=Math.floor(Date.now()/1000) || typeof claims.sub!=='string' || !claims.sub || claims.sub.length>255) throw new Error('invalid identity');
       const id=random(), csrf=random();
-      await db.prepare("INSERT INTO sessions(id,kind,sub,csrf,expires) VALUES (?,'user',?,?,?)").bind(await hash(id),claims.sub,csrf,Date.now()+3600000).run();
+      const displayName=typeof claims.name==='string' ? claims.name.trim().replace(/\s+/g,' ') : '';
+      await db.prepare("INSERT INTO sessions(id,kind,sub,csrf,expires,display_name,invite_digest) VALUES (?,'user',?,?,?,?,?)").bind(await hash(id),claims.sub,csrf,Date.now()+3600000,displayName,auth.invite_digest).run();
       return redirect('/sorteio/',cookie(id));
     }
-    if (request.method === 'POST' && url.pathname === '/sorteio/request') {
-      const origin = request.headers.get('origin'), site = request.headers.get('sec-fetch-site');
-      if (current?.kind !== 'user' || (origin && origin !== 'null' && origin !== env.PUBLIC_ORIGIN) || (site && site !== 'same-origin' && site !== 'none') || Number(request.headers.get('content-length') || 0)>1024) return html(403,'<p>Solicitação inválida.</p>');
-      const body=await request.text(); if (body.length>1024 || new URLSearchParams(body).get('csrf')!==current.csrf) return html(403,'<p>Solicitação inválida.</p>');
-      await db.prepare('INSERT OR IGNORE INTO pending_accounts(google_sub,created) SELECT ?,? WHERE (SELECT opened FROM settings WHERE id=1)=0').bind(current.sub,Date.now()).run();
-      return html(200,'<p>Solicitação recebida. O organizador precisa verificar sua conta pessoalmente.</p>');
+    if (request.method === 'POST') {
+      const origin=request.headers.get('origin'), site=request.headers.get('sec-fetch-site');
+      if (current?.kind !== 'user' || (origin && origin !== 'null' && origin !== env.PUBLIC_ORIGIN) || (site && site !== 'same-origin' && site !== 'none') || Number(request.headers.get('content-length') || 0)>16384) return html(403,'<p>Solicitação inválida.</p>');
+      const raw=await request.text(); if (raw.length>16384) return html(403,'<p>Solicitação inválida.</p>');
+      const body=new URLSearchParams(raw); if (body.get('csrf')!==current.csrf) return html(403,'<p>Solicitação inválida.</p>');
+      if (url.pathname === '/sorteio/request') {
+        if (person) return redirect('/sorteio/');
+        if (settings.opened) return html(403,'<p>Inscrições encerradas. O sorteio já foi aberto.</p>');
+        if (!current.invite_digest || !current.display_name || current.display_name.length>80 || /[<>\x00-\x1f]/.test(current.display_name)) return html(400,'<p>Nome Google inválido ou convite ausente.</p>');
+        const added=await db.prepare("INSERT INTO draw_people(name,google_sub) SELECT ?,? WHERE (SELECT opened FROM settings WHERE id=1)=0 AND EXISTS(SELECT 1 FROM draw_invite WHERE id=1 AND digest=?) ON CONFLICT DO NOTHING RETURNING id").bind(current.display_name,current.sub,current.invite_digest).first();
+        if (!added) return html(403,'<p>Inscrição indisponível: convite revogado, nome já utilizado ou inscrições encerradas. Procure Paulo.</p>');
+        return redirect('/sorteio/');
+      }
+      if (url.pathname === '/sorteio/reveal') {
+        if (!person || !settings.opened) return html(403,'<p>O sorteio ainda não está disponível.</p>');
+        const result=await db.prepare('SELECT r.name FROM draw_pairs a JOIN draw_people r ON r.id=a.recipient WHERE a.giver=?').bind(person.id).first();
+        return html(200,`<h2>Seu amigo é</h2><p class="result">${escape(result.name)}</p><p>Guarde o segredo! Este resultado será sempre o mesmo.</p><a class="secondary" href="/sorteio/">Voltar</a>`);
+      }
+      if (url.pathname.startsWith('/sorteio/admin/')) {
+        if (!organizer) return html(403,'<p>Acesso restrito ao organizador.</p>');
+        if (url.pathname === '/sorteio/admin/open') {
+          const opened=await db.prepare('UPDATE settings SET opened=1 WHERE id=1 AND opened=0 RETURNING opened').first();
+          return opened ? redirect('/sorteio/admin') : html(400,'<p>O sorteio já foi aberto.</p>');
+        }
+        if (url.pathname === '/sorteio/admin/invite') {
+          if (settings.opened) return html(403,'<p>Inscrições encerradas.</p>');
+          const secret=random(), digest=await hash(secret);
+          await db.prepare('INSERT INTO draw_invite(id,digest) SELECT 1,? WHERE (SELECT opened FROM settings WHERE id=1)=0 ON CONFLICT(id) DO UPDATE SET digest=excluded.digest').bind(digest).run();
+          return html(200,`<h2>Convite privado</h2><p>Copie e compartilhe o link apenas com quem deve participar. Ele não será mostrado novamente.</p><p class="result">${escape(env.PUBLIC_ORIGIN)}/sorteio/convite#${escape(secret)}</p><p>Qualquer pessoa com o link pode se inscrever. Você pode revogá-lo no painel.</p><a class="secondary" href="/sorteio/admin">Voltar ao painel</a>`);
+        }
+        if (url.pathname === '/sorteio/admin/revoke') { if (settings.opened) return html(403,'<p>Inscrições encerradas.</p>'); await db.prepare('DELETE FROM draw_invite WHERE id=1').run(); return redirect('/sorteio/admin'); }
+        if (url.pathname === '/sorteio/admin/remove') { if (settings.opened) return html(403,'<p>Inscrições encerradas.</p>'); await db.prepare('DELETE FROM draw_people WHERE id=? AND special=0 AND google_sub<>?').bind(Number(body.get('id')),current.sub).run(); return redirect('/sorteio/admin'); }
+
+      }
     }
     return html(404,'<p>Página não encontrada.</p>');
   } catch { return html(400,'<p>Não foi possível concluir. Tente novamente.</p>'); }
