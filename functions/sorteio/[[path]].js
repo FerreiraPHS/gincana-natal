@@ -1,3 +1,4 @@
+import { isRehearsalCallback, runRehearsal } from '../_shared/ensaio.js';
 import * as oidc from 'openid-client';
 
 const random = () => oidc.randomState();
@@ -12,6 +13,7 @@ const cookie = token => `__Host-onca=${token}; Path=/; HttpOnly; Secure; SameSit
 
 export async function onRequest({request, env}) {
   const url = new URL(request.url);
+  if (!env.__ENSAIO_INTERNAL && request.method === 'GET' && url.pathname === '/sorteio/callback' && await isRehearsalCallback({request, env})) return runRehearsal({request, env}, onRequest, true);
   if (!env.DB || !env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET || !env.PUBLIC_ORIGIN || url.origin !== env.PUBLIC_ORIGIN || url.protocol !== 'https:') return html(503,'<p>Consulta indisponível. Tente mais tarde.</p>');
   const db = env.DB.withSession('first-primary');
   const token = (request.headers.get('cookie') || '').split(';').map(x=>x.trim()).find(x=>x.startsWith('__Host-onca='))?.slice(12);

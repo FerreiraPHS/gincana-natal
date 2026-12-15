@@ -9,7 +9,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { mobileChrome } from './mobile-chrome-test.mjs';
 
-test('Pages Functions and D1 with a local OIDC provider', {timeout:90000}, async () => {
+test('Pages Functions and D1 with a local OIDC provider', {timeout:180000}, async () => {
   const root=process.cwd();
   const dir=await mkdtemp(path.join(os.tmpdir(),'onca-pages-test-')); await symlink(path.join(root,'node_modules'),path.join(dir,'node_modules'),'junction'); const port=19080+Math.floor(Math.random()*1000); const origin=`http://127.0.0.1:${port}`;
   const keys=await generateKeyPair('RS256'); const jwk=await exportJWK(keys.publicKey); Object.assign(jwk,{kid:'test',alg:'RS256'});
@@ -23,7 +23,7 @@ test('Pages Functions and D1 with a local OIDC provider', {timeout:90000}, async
     res.writeHead(404);res.end();
   });
   await new Promise(resolve=>provider.listen(0,'127.0.0.1',resolve));issuer=`http://127.0.0.1:${provider.address().port}`;
-  await mkdir(path.join(dir,'functions','sorteio'),{recursive:true});await mkdir(path.join(dir,'dist'));await mkdir(path.join(dir,'migrations'));
+  await mkdir(path.join(dir,'functions','sorteio'),{recursive:true});await mkdir(path.join(dir,'functions','ensaio'),{recursive:true});await mkdir(path.join(dir,'functions','_shared'),{recursive:true});await mkdir(path.join(dir,'migrations-ensaio'));await mkdir(path.join(dir,'dist'));await mkdir(path.join(dir,'migrations'));
   let source=await readFile('functions/sorteio/[[path]].js','utf8');
   // Test-only copy: production source has no fake issuer or insecure mode.
   source=source.replaceAll('https://accounts.google.com',issuer).replace("url.protocol !== 'https:'","url.protocol !== 'http:'").replaceAll('execute:[oidc.enableNonRepudiationChecks]','execute:[oidc.allowInsecureRequests,oidc.enableNonRepudiationChecks]');
@@ -33,14 +33,16 @@ test('Pages Functions and D1 with a local OIDC provider', {timeout:90000}, async
     if(url.pathname==='/sorteio/__test-open') { const row=await db.prepare('UPDATE settings SET opened=1 WHERE id=1 AND opened=0 RETURNING opened').first(); return Response.json({opened:!!row}); }
     if(url.pathname==='/sorteio/__test-count') { const row=await db.prepare('SELECT count(*) AS n, count(DISTINCT giver) AS g, count(DISTINCT recipient) AS r, sum(giver=recipient) AS self FROM assignments').first(); return Response.json(row); }`);
   source=source.replace("  try {\n    const current", `  if(url.pathname==='/sorteio/__test-expire') { await db.prepare('UPDATE sessions SET expires=0 WHERE id=?').bind(sessionId).run(); return new Response('ok'); }\n  try {\n    const current`);
-  await writeFile(path.join(dir,'functions','sorteio','[[path]].js'),source);await writeFile(path.join(dir,'dist','index.html'),'local');
+  await writeFile(path.join(dir,'functions','sorteio','[[path]].js'),source);await writeFile(path.join(dir,'functions','ensaio','[[path]].js'),await readFile('functions/ensaio/[[path]].js'));await writeFile(path.join(dir,'functions','_shared','ensaio.js'),await readFile('functions/_shared/ensaio.js'));for (const f of ['0001_schema.sql','0002_self_service.sql']) await writeFile(path.join(dir,'migrations-ensaio',f),await readFile('migrations-ensaio/'+f));await writeFile(path.join(dir,'dist','index.html'),'local');
   for (const f of ['0001_onca.sql','0002_joao_neto.sql','0003_self_service.sql']) await writeFile(path.join(dir,'migrations',f),await readFile('migrations/'+f));
-  await writeFile(path.join(dir,'wrangler.jsonc'),JSON.stringify({name:'onca-local-test',pages_build_output_dir:'./dist',compatibility_date:'2026-12-01',d1_databases:[{binding:'DB',database_name:'onca-test',database_id:'00000000-0000-0000-0000-000000000002',migrations_dir:'migrations'}]}));
+  await writeFile(path.join(dir,'wrangler.jsonc'),JSON.stringify({name:'onca-local-test',pages_build_output_dir:'./dist',compatibility_date:'2026-12-01',d1_databases:[{binding:'DB',database_name:'onca-test',database_id:'00000000-0000-0000-0000-000000000002',migrations_dir:'migrations'},{binding:'ENSAIO_DB',database_name:'ensaio-test',database_id:'00000000-0000-0000-0000-000000000003',migrations_dir:'migrations-ensaio'}]}));
   const cli=path.join(root,'node_modules','wrangler','bin','wrangler.js');
   const wr=(...args)=>spawnSync(process.execPath,[cli,...args],{cwd:dir,encoding:'utf8',env:{...process.env,CI:'1',WRANGLER_SEND_METRICS:'false'}});
   let child, chrome;
   try {
     let migration=wr('d1','migrations','apply','onca-test','--local');assert.equal(migration.status,0,migration.stderr);
+    let rehearsalMigration=wr('d1','migrations','apply','ensaio-test','--local');assert.equal(rehearsalMigration.status,0,rehearsalMigration.stderr);
+    let rehearsalSetup=wr('d1','execute','ensaio-test','--local','--command',"INSERT INTO participants(name,google_sub) VALUES ('Paulo','fake-paulo')");assert.equal(rehearsalSetup.status,0,rehearsalSetup.stderr);
     let setup=wr('d1','execute','onca-test','--local','--command',"UPDATE participants SET google_sub='fake-paulo' WHERE name='Paulo'; INSERT INTO draw_people(name,google_sub) VALUES ('Paulo','fake-paulo');");assert.equal(setup.status,0,setup.stderr);
     child=spawn(process.execPath,[cli,'pages','dev','dist','--port',String(port),'--ip','127.0.0.1','-b','GOOGLE_CLIENT_ID=test-client','-b','GOOGLE_CLIENT_SECRET=test-secret','-b',`PUBLIC_ORIGIN=${origin}`],{cwd:dir,env:{...process.env,CI:'1',WRANGLER_SEND_METRICS:'false'},stdio:['ignore','pipe','pipe']});
     let output='';child.stdout.on('data',x=>output+=x);child.stderr.on('data',x=>output+=x);
@@ -54,6 +56,23 @@ test('Pages Functions and D1 with a local OIDC provider', {timeout:90000}, async
     const page=async cookie=>await (await fetch(`${origin}/sorteio/`,{headers:{cookie}})).text();
     const post=async (route,cookie,csrf,extra={})=>fetch(`${origin}/sorteio/${route}`,{method:'POST',redirect:'manual',headers:{cookie,origin,'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({csrf,...extra})});
     const getcsrf=s=>s.match(/name="csrf" value="([^"]+)"/)[1];
+    // Isolated rehearsal: the same Google callback must choose the rehearsal
+    // only for its own cookie and state, while production remains closed.
+    const rehearsalLogin=async invite=>{
+      const a=await fetch(`${origin}/ensaio/login`,invite?{method:'POST',body:new URLSearchParams({invite}),redirect:'manual'}:{redirect:'manual'});
+      assert.equal(a.status,303);const temp=a.headers.get('set-cookie').split(';')[0];assert.match(temp,/^__Host-onca-ensaio=/);
+      const b=await fetch(a.headers.get('location'),{redirect:'manual'});
+      const callback=await fetch(b.headers.get('location'),{redirect:'manual',headers:{cookie:temp}});assert.equal(callback.status,303);assert.equal(callback.headers.get('location'),'/ensaio/');
+      return callback.headers.get('set-cookie').split(';')[0];
+    };
+    const rehearsalPost=(route,cookie,csrf,extra={})=>fetch(`${origin}/ensaio/${route}`,{method:'POST',redirect:'manual',headers:{cookie,origin},body:new URLSearchParams({csrf,...extra})});
+    let rp=await rehearsalLogin();let adminRehearsal=await (await fetch(`${origin}/ensaio/admin`,{headers:{cookie:rp}})).text();let rc=getcsrf(adminRehearsal);assert.match(adminRehearsal,/ENSAIO FICTICIO/);
+    const ri=await rehearsalPost('admin/invite',rp,rc);const rehearsalSecret=(await ri.text()).match(/ensaio\/convite#([A-Za-z0-9_-]{43})/)[1];
+    rp=await rehearsalLogin(rehearsalSecret);const joinPage=await (await fetch(`${origin}/ensaio/`,{headers:{cookie:rp}})).text();rc=getcsrf(joinPage);assert.match(joinPage,/Confirmar/);assert.equal((await rehearsalPost('request',rp,rc)).status,303);
+    assert.equal((await rehearsalPost('admin/open',rp,rc)).status,303);
+    const revealed=await (await rehearsalPost('reveal',rp,rc)).text();assert.match(revealed,/Seu amigo/);assert.equal(revealed,await (await rehearsalPost('reveal',rp,rc)).text());
+    const productionSnapshot=wr('d1','execute','onca-test','--local','--json','--command','SELECT opened,(SELECT count(*) FROM draw_people) AS people,(SELECT count(*) FROM draw_pairs) AS pairs FROM settings WHERE id=1');assert.deepEqual(JSON.parse(productionSnapshot.stdout)[0].results[0],{opened:0,people:2,pairs:0});
+    subject='intruder';const intruder=await rehearsalLogin();assert.equal((await fetch(`${origin}/ensaio/admin`,{headers:{cookie:intruder}})).status,403);subject='fake-paulo';
     const paulo=(await login()).headers.get('set-cookie').split(';')[0];
     const admin=await (await fetch(`${origin}/sorteio/admin`,{headers:{cookie:paulo}})).text();const pc=getcsrf(admin);
     const inviteResponse=await post('admin/invite',paulo,pc);assert.equal(inviteResponse.status,200);const secret=(await inviteResponse.text()).match(/convite#([A-Za-z0-9_-]{43})/)[1];
