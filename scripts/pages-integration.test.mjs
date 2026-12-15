@@ -88,7 +88,11 @@ test('Pages Functions and D1 with a local OIDC provider', {timeout:180000}, asyn
     assert.equal(rehearsalLogout.status,303);
     assert.equal(rehearsalLogout.headers.get('location'),'/ensaio/');
     assert.match(rehearsalLogout.headers.get('set-cookie'),/^__Host-onca-ensaio=;.*Max-Age=0/);
-    assert.equal((await fetch(`${origin}/ensaio/admin`,{headers:{cookie:rp}})).status,403);
+    const rehearsalSignedOut = await fetch(`${origin}/ensaio/admin`, {headers:{cookie:rp}});
+    assert.equal(rehearsalSignedOut.status, 200);
+    const rehearsalSignInPage = await rehearsalSignedOut.text();
+    assert.match(rehearsalSignInPage, /href="\/ensaio\/login\?destino=painel"/);
+    assert.doesNotMatch(rehearsalSignInPage, /Gerar novo convite/);
     assert.equal((await fetch(`${origin}/sorteio/admin`,{headers:{cookie:paulo}})).status,200);
     const admin=await (await fetch(`${origin}/sorteio/admin`,{headers:{cookie:paulo}})).text();const pc=getcsrf(admin);
     const inviteResponse=await post('admin/invite',paulo,pc);assert.equal(inviteResponse.status,200);const secret=(await inviteResponse.text()).match(/convite#([A-Za-z0-9_-]{43})/)[1];
