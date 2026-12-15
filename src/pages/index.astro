@@ -1,7 +1,7 @@
 ---
 import data from '../data/public.json';
 const days = Array.from({length:10}, (_,i)=>15+i);
-const base = import.meta.env.BASE_URL;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '') + '/';
 const people = data.participantes.map(name => ({name, total: days.reduce((n,d)=>n + (data.dias[String(d)]?.pontos?.[name] || 0), 0)})).sort((a,b)=>b.total-a.total || a.name.localeCompare(b.name,'pt-BR'));
 ---
 <!doctype html><html lang="pt-BR"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="robots" content="noindex,nofollow"/><meta name="theme-color" content="#101d1a"/><title>Gincana de Natal 2026</title><meta name="description" content="Dez dias de brincadeiras, memórias e espírito de Natal em família."/></head><body>
