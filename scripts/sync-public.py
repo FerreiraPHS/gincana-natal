@@ -12,16 +12,27 @@ def project(public, state, event):
         raise ValueError('data inválida')
     info = state.get('dias', {}).get(day, {})
     kind = event['tipo']
-    if kind not in ('tarefa', 'resultado') or not info.get(kind + '_enviada_id'):
+    if kind in ('tarefa', 'resultado'):
+        confirmed = info.get(kind + '_enviada_id') == event.get('id')
+    elif kind == 'aviso':
+        confirmed = bool(info.get('tarefa_enviada_id')) and bool(info.get('avisos')) and info['avisos'][-1].get('id') == event.get('id')
+    else:
+        confirmed = False
+    if not confirmed or not event.get('id'):
         raise ValueError('envio não confirmado')
     number = str(int(day[-2:]))
     output = public.setdefault('dias', {}).setdefault(number, {})
-    if kind == 'tarefa':
+    if kind in ('tarefa', 'aviso'):
         text = event.get('texto', '').strip()
         if not text or re.search(r'gabarito|n[aã]o enviar|@g\.us|@s\.whatsapp\.net|(?<!\d)\d{10,}(?!\d)', text, re.I):
             raise ValueError('texto vazio ou com conteúdo privado')
-        output['titulo'] = text.splitlines()[0][:120]
-        output['texto'] = text
+        if kind == 'tarefa':
+            output['titulo'] = text.splitlines()[0][:120]
+            output['texto'] = text
+        elif output.get('titulo') and text not in output.get('texto', ''):
+            output['texto'] = output.get('texto', '') + '\n\n' + text
+        elif not output.get('titulo'):
+            raise ValueError('tarefa ainda não publicada')
     if kind == 'resultado':
         names = state.get('participantes', {})
         allowed = set(public['participantes'])
@@ -42,7 +53,7 @@ def main():
     files = ['src/data/public.json']
     panel = BOT/'gincana/midia/dia21/painel.png'
     image = event.get('imagem')
-    if event['tipo'] == 'tarefa' and event['dia'] == '2026-12-21' and image and Path(image).resolve() == panel.resolve() and panel.is_file():
+    if event['tipo'] in ('tarefa', 'aviso') and event['dia'] == '2026-12-21' and image and Path(image).resolve() == panel.resolve() and panel.is_file():
         target = ROOT/'public/tarefas/dia21.png'
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(panel, target)
@@ -53,7 +64,7 @@ def main():
     diff = subprocess.run(['git','diff','--cached','--quiet','--',*files],cwd=ROOT,timeout=10)
     if diff.returncode == 1:
         subprocess.run(['git','commit','--only','-m','Atualiza gincana após envio confirmado','--',*files],cwd=ROOT,check=True,timeout=15)
-        subprocess.run(['git','push','origin','main'],cwd=ROOT,check=True,timeout=20)
     elif diff.returncode != 0: raise RuntimeError('falha ao verificar alterações')
+    subprocess.run(['git','push','origin','main'],cwd=ROOT,check=True,timeout=20)
 
 if __name__ == '__main__': main()
