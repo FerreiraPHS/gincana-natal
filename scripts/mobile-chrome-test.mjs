@@ -12,7 +12,7 @@ export async function mobileChrome(run) {
   const exited=new Promise(resolve=>{chrome.once('exit',resolve);chrome.once('error',resolve)});
   let output=''; chrome.stderr.on('data',x=>output+=x);
   try {
-    for(let i=0;i<100&&!output.includes('DevTools listening on')&&chrome.exitCode===null;i++) await new Promise(r=>setTimeout(r,100));
+    for(let i=0;i<300&&!output.includes('DevTools listening on')&&chrome.exitCode===null;i++) await new Promise(r=>setTimeout(r,100));
     const ws=output.match(/DevTools listening on (ws:\/\/\S+)/)?.[1]; if(!ws) throw new Error('Chrome did not start: '+output);
     const base=ws.replace('ws://','http://').split('/devtools/')[0];
     const target=await (await fetch(base+'/json/new?about:blank',{method:'PUT'})).json();
