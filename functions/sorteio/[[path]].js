@@ -5,24 +5,30 @@ const random = () => oidc.randomState();
 const hash = async value => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))), b => b.toString(16).padStart(2,'0')).join('');
 const escape = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const page = body => `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Amigo da Onça | Gincana de Natal</title><style>
-*{box-sizing:border-box}body{margin:0;background:#0b201a;color:#fbf3e2;font:18px/1.55 system-ui,sans-serif;background-image:radial-gradient(circle at 12% 10%,#c8aa6c44 1px,transparent 2px),radial-gradient(circle at 85% 20%,#fff8 1px,transparent 2px);background-size:90px 90px,120px 120px}main{max-width:680px;margin:4vh auto;padding:clamp(24px,6vw,56px);background:#17362a;border:1px solid #c9a765;outline:1px solid #7d2433;outline-offset:-10px;box-shadow:0 20px 60px #0006}h1{font:500 clamp(2.6rem,8vw,4rem)/1.05 Georgia,serif;margin:.3em 0;color:#f7e4ba}h2{font:1.6rem Georgia,serif;color:#f2d7a1}.eyebrow{font-size:.8rem;letter-spacing:.18em;color:#dfc085;font-weight:700}.gift{font-size:2rem}a,button{display:inline-block;background:#d4b579;color:#14271c;padding:14px 22px;border:0;font:700 1rem system-ui;border-radius:4px;cursor:pointer;text-decoration:none;min-height:50px}a.back,a.secondary{background:transparent;color:#f1d9a6;border:1px solid #b89a64}a.back{margin-top:2rem}button:hover,a:hover{filter:brightness(1.15)}:focus-visible{outline:3px solid #fff;outline-offset:4px}form{margin:1.5em 0}textarea{width:100%;min-height:240px;padding:12px;font:16px/1.5 system-ui;border:2px solid #c9a765;border-radius:4px}label{display:block;font-weight:700;margin-bottom:8px}.result{font:2rem Georgia,serif;color:#f4d99c;overflow-wrap:anywhere}.note{color:#d4d9c9}small{color:#d4d9c9}hr{border:0;border-top:1px solid #a98d5b;margin:2em 0}</style><main><span class="gift" aria-hidden="true">&#10022;</span><p class="eyebrow">GINCANA DE NATAL</p><h1>Amigo da Onça</h1>${body}<hr><small>Presente acima de R$ 50,00</small><br><a class="back" href="/">&#8592; Voltar para a gincana</a></main></html>`;
+*{box-sizing:border-box}body{margin:0;background:#0b201a;color:#fbf3e2;font:18px/1.55 system-ui,sans-serif;background-image:radial-gradient(circle at 12% 10%,#c8aa6c44 1px,transparent 2px),radial-gradient(circle at 85% 20%,#fff8 1px,transparent 2px);background-size:90px 90px,120px 120px}main{max-width:680px;margin:4vh auto;padding:clamp(24px,6vw,56px);background:#17362a;border:1px solid #c9a765;outline:1px solid #7d2433;outline-offset:-10px;box-shadow:0 20px 60px #0006}h1{font:500 clamp(2.6rem,8vw,4rem)/1.05 Georgia,serif;margin:.3em 0;color:#f7e4ba}h2{font:1.6rem Georgia,serif;color:#f2d7a1}.eyebrow{font-size:.8rem;letter-spacing:.18em;color:#dfc085;font-weight:700}.gift{font-size:2rem}a,button{display:inline-block;background:#d4b579;color:#14271c;padding:14px 22px;border:0;font:700 1rem system-ui;border-radius:4px;cursor:pointer;text-decoration:none;min-height:50px}a.back,a.secondary,button.secondary{background:transparent;color:#f1d9a6;border:1px solid #b89a64}a.back{margin-top:2rem}button:hover,a:hover{filter:brightness(1.15)}:focus-visible{outline:3px solid #fff;outline-offset:4px}form{margin:1.5em 0}.session{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.65rem;margin:1.15em 0;padding-bottom:1em;border-bottom:1px solid #a98d5b}.session span{overflow-wrap:anywhere}textarea{width:100%;min-height:240px;padding:12px;font:16px/1.5 system-ui;border:2px solid #c9a765;border-radius:4px}label{display:block;font-weight:700;margin-bottom:8px}.result{font:2rem Georgia,serif;color:#f4d99c;overflow-wrap:anywhere}.note{color:#d4d9c9}small{color:#d4d9c9}hr{border:0;border-top:1px solid #a98d5b;margin:2em 0}</style><main><span class="gift" aria-hidden="true">&#10022;</span><p class="eyebrow">GINCANA DE NATAL</p><h1>Amigo da Onça</h1>${body}<hr><small>Presente acima de R$ 50,00</small><br><a class="back" href="/">&#8592; Voltar para a gincana</a></main></html>`;
 const headers = {'Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"};
-const html = (status, body, invitePage = false) => new Response(page(body), {status,headers:{...headers,...(invitePage ? {'Content-Security-Policy':headers['Content-Security-Policy'].replace("form-action 'self'","form-action 'self' https://accounts.google.com")} : {}),'Content-Type':'text/html; charset=utf-8'}});
+const renderPage = (status, body, invitePage = false) => new Response(page(body), {status,headers:{...headers,...(invitePage ? {'Content-Security-Policy':headers['Content-Security-Policy'].replace("form-action 'self'","form-action 'self' https://accounts.google.com")} : {}),'Content-Type':'text/html; charset=utf-8'}});
 const redirect = (location, cookie) => new Response(null,{status:303,headers:{...headers,Location:location,...(cookie ? {'Set-Cookie':cookie}: {})}});
-const cookie = token => `__Host-onca=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=3600`;
+const cookie = (token, maxAge = 3600) => `__Host-onca=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
 
 export async function onRequest({request, env}) {
   const url = new URL(request.url);
   if (!env.__ENSAIO_INTERNAL && request.method === 'GET' && url.pathname === '/sorteio/callback' && await isRehearsalCallback({request, env})) return runRehearsal({request, env}, onRequest, true);
-  if (!env.DB || !env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET || !env.PUBLIC_ORIGIN || url.origin !== env.PUBLIC_ORIGIN || url.protocol !== 'https:') return html(503,'<p>Consulta indisponível. Tente mais tarde.</p>');
+  if (!env.DB || !env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET || !env.PUBLIC_ORIGIN || url.origin !== env.PUBLIC_ORIGIN || url.protocol !== 'https:') return renderPage(503,'<p>Consulta indisponível. Tente mais tarde.</p>');
   const db = env.DB.withSession('first-primary');
   const token = (request.headers.get('cookie') || '').split(';').map(x=>x.trim()).find(x=>x.startsWith('__Host-onca='))?.slice(12);
   const sessionId = token ? await hash(token) : '';
+  let accountBar = '';
+  const html = (status, body, invitePage = false) => renderPage(status, accountBar + body, invitePage);
   try {
     const current = sessionId ? await db.prepare('SELECT * FROM sessions WHERE id=? AND expires>?').bind(sessionId,Date.now()).first() : null;
     const person = current?.kind === 'user' ? await db.prepare('SELECT id,name FROM draw_people WHERE google_sub=?').bind(current.sub).first() : null;
     const organizer = current?.kind === 'user' && !!(await db.prepare("SELECT id FROM participants WHERE name='Paulo' AND google_sub=?").bind(current.sub).first());
     const csrfInput = `<input type="hidden" name="csrf" value="${escape(current?.csrf || '')}">`;
+    if (current?.kind === 'user') {
+      const accountName = escape(current.display_name || person?.name || 'Conta Google');
+      accountBar = `<form class="session" method="post" action="/sorteio/logout">${csrfInput}<span>Conectado como <strong>${accountName}</strong></span><button class="secondary" type="submit">Sair</button></form>`;
+    }
     const settings = await db.prepare('SELECT opened FROM settings WHERE id=1').first();
     if (request.method === 'GET' && url.pathname === '/sorteio/convite') return html(200,`<h2>Você foi convidado!</h2><p>O convite permite se inscrever no Amigo da Onça. Entre com Google para continuar.</p><form method="post" action="/sorteio/login"><input type="hidden" name="invite" id="invite"><button id="join" disabled>Entrar com Google</button></form><p id="invalid">Abra o link completo do convite para continuar.</p><script>const token=location.hash.slice(1); history.replaceState(null,'',location.pathname); if (/^[A-Za-z0-9_-]{43}$/.test(token)) { document.getElementById('invite').value=token; document.getElementById('join').disabled=false; document.getElementById('invalid').hidden=true; }</script>`,true);
     if (request.method === 'GET' && (url.pathname === '/sorteio' || url.pathname === '/sorteio/')) {
@@ -37,7 +43,10 @@ export async function onRequest({request, env}) {
       return html(200,`<h2>Olá, ${escape(person.name)}!</h2><p>O sorteio está aberto. Descubra seu amigo e guarde o segredo!</p><form method="post" action="/sorteio/reveal">${csrfInput}<button>Sortear</button></form>${adminLink}`);
     }
     if (request.method === 'GET' && url.pathname === '/sorteio/admin') {
-      if (!organizer) return html(403,'<p>Acesso restrito ao organizador.</p>');
+      if (!organizer) {
+        const loginLink = current?.kind === 'user' ? '' : '<p><a href="/sorteio/login">Entrar com Google</a></p>';
+        return html(403,`<p>Acesso restrito ao organizador.</p>${loginLink}`);
+      }
       const people=(await db.prepare('SELECT id,name,special,google_sub FROM draw_people ORDER BY name').all()).results;
       let body='<h2>Painel do organizador</h2>';
       if (!settings.opened) {
@@ -57,7 +66,7 @@ export async function onRequest({request, env}) {
       const verifier=oidc.randomPKCECodeVerifier(), state=oidc.randomState(), nonce=oidc.randomNonce(), id=random();
       const config=await oidc.discovery(new URL('https://accounts.google.com'),env.GOOGLE_CLIENT_ID,env.GOOGLE_CLIENT_SECRET,undefined,{execute:[oidc.enableNonRepudiationChecks]});
       await db.batch([db.prepare('DELETE FROM sessions WHERE expires<?').bind(Date.now()),db.prepare('INSERT INTO sessions(id,kind,verifier,state,nonce,expires,invite_digest) VALUES (?,\'auth\',?,?,?,?,?)').bind(await hash(id),verifier,state,nonce,Date.now()+600000,inviteDigest)]);
-      const location=oidc.buildAuthorizationUrl(config,{redirect_uri:`${env.PUBLIC_ORIGIN}/sorteio/callback`,scope:'openid profile',code_challenge:await oidc.calculatePKCECodeChallenge(verifier),code_challenge_method:'S256',state,nonce});
+      const location=oidc.buildAuthorizationUrl(config,{redirect_uri:`${env.PUBLIC_ORIGIN}/sorteio/callback`,scope:'openid profile',prompt:'select_account',code_challenge:await oidc.calculatePKCECodeChallenge(verifier),code_challenge_method:'S256',state,nonce});
       return redirect(location.href,cookie(id));
     }
     if (request.method === 'GET' && url.pathname === '/sorteio/callback') {
@@ -77,6 +86,10 @@ export async function onRequest({request, env}) {
       if (current?.kind !== 'user' || (origin && origin !== 'null' && origin !== env.PUBLIC_ORIGIN) || (site && site !== 'same-origin' && site !== 'none') || Number(request.headers.get('content-length') || 0)>16384) return html(403,'<p>Solicitação inválida.</p>');
       const raw=await request.text(); if (raw.length>16384) return html(403,'<p>Solicitação inválida.</p>');
       const body=new URLSearchParams(raw); if (body.get('csrf')!==current.csrf) return html(403,'<p>Solicitação inválida.</p>');
+      if (url.pathname === '/sorteio/logout') {
+        await db.prepare("DELETE FROM sessions WHERE id=? AND kind='user'").bind(sessionId).run();
+        return redirect('/sorteio/',cookie('',0));
+      }
       if (url.pathname === '/sorteio/request') {
         if (person) return redirect('/sorteio/');
         if (settings.opened) return html(403,'<p>Inscrições encerradas. O sorteio já foi aberto.</p>');

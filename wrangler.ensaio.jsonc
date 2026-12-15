@@ -1,5 +1,5 @@
 {
   "name": "gincana-ensaio-admin",
   "compatibility_date": "2026-12-01",
-  "d1_databases": [{"binding":"ENSAIO_DB","database_name":"gincana-onca-ensaio","database_id":"33716fbb-b871-4ca7-ba4a-1be9eb7efabf","migrations_dir":"migrations-ensaio"}]
+  "d1_databases": [{"binding":"ENSAIO_DB","database_name":"gincana-onca-ensaio","database_id":"33716fbb-b871-4ca7-ba4a-1fe9eb7efabf","migrations_dir":"migrations-ensaio"}]
 }

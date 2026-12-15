@@ -18,7 +18,7 @@ test('Pages Functions and D1 with a local OIDC provider', {timeout:180000}, asyn
     const u=new URL(req.url,issuer); const json=x=>{res.setHeader('Content-Type','application/json');res.end(JSON.stringify(x));};
     if(u.pathname==='/.well-known/openid-configuration') return json({issuer,authorization_endpoint:`${issuer}/authorize`,token_endpoint:`${issuer}/token`,jwks_uri:`${issuer}/keys`,response_types_supported:['code'],subject_types_supported:['public'],id_token_signing_alg_values_supported:['RS256'],token_endpoint_auth_methods_supported:['client_secret_basic']});
     if(u.pathname==='/keys') return json({keys:[jwk]});
-    if(u.pathname==='/authorize'){assert.equal(u.searchParams.get('scope'),'openid profile');const code=randomBytes(16).toString('hex');codes.set(code,{nonce:u.searchParams.get('nonce'),challenge:u.searchParams.get('code_challenge'),sub:subject});const callback=new URL(u.searchParams.get('redirect_uri'));callback.searchParams.set('code',code);callback.searchParams.set('state',u.searchParams.get('state'));res.writeHead(302,{Location:callback.href});return res.end();}
+    if(u.pathname==='/authorize'){assert.equal(u.searchParams.get('scope'),'openid profile');assert.equal(u.searchParams.get('prompt'),'select_account');const code=randomBytes(16).toString('hex');codes.set(code,{nonce:u.searchParams.get('nonce'),challenge:u.searchParams.get('code_challenge'),sub:subject});const callback=new URL(u.searchParams.get('redirect_uri'));callback.searchParams.set('code',code);callback.searchParams.set('state',u.searchParams.get('state'));res.writeHead(302,{Location:callback.href});return res.end();}
     if(u.pathname==='/token'){let body='';for await(const chunk of req)body+=chunk;const p=new URLSearchParams(body);const record=codes.get(p.get('code'));codes.delete(p.get('code'));if(!record || createHash('sha256').update(p.get('code_verifier')||'').digest('base64url')!==record.challenge){res.writeHead(400);return json({error:'invalid_grant'});}const id=await new SignJWT({nonce:record.nonce,name:record.sub}).setProtectedHeader({alg:'RS256',kid:'test'}).setIssuer(issuer).setAudience('test-client').setSubject(record.sub).setIssuedAt().setExpirationTime('5m').sign(keys.privateKey);return json({access_token:'fake',token_type:'Bearer',id_token:id});}
     res.writeHead(404);res.end();
   });
@@ -75,6 +75,16 @@ test('Pages Functions and D1 with a local OIDC provider', {timeout:180000}, asyn
     const productionSnapshot=wr('d1','execute','onca-test','--local','--json','--command','SELECT opened,(SELECT count(*) FROM draw_people) AS people,(SELECT count(*) FROM draw_pairs) AS pairs FROM settings WHERE id=1');assert.deepEqual(JSON.parse(productionSnapshot.stdout)[0].results[0],{opened:0,people:2,pairs:0});
     subject='intruder';const intruder=await rehearsalLogin();assert.equal((await fetch(`${origin}/ensaio/admin`,{headers:{cookie:intruder}})).status,403);subject='fake-paulo';
     const paulo=(await login()).headers.get('set-cookie').split(';')[0];
+    const currentRehearsal=await (await fetch(`${origin}/ensaio/`,{headers:{cookie:rp}})).text();
+    assert.match(currentRehearsal,/action="\/ensaio\/logout"/);
+    assert.match(currentRehearsal,/Conectado como <strong>fake-paulo<\/strong>/);
+    assert.equal((await rehearsalPost('logout',rp,'wrong')).status,403);
+    const rehearsalLogout=await rehearsalPost('logout',rp,rc);
+    assert.equal(rehearsalLogout.status,303);
+    assert.equal(rehearsalLogout.headers.get('location'),'/ensaio/');
+    assert.match(rehearsalLogout.headers.get('set-cookie'),/^__Host-onca-ensaio=;.*Max-Age=0/);
+    assert.equal((await fetch(`${origin}/ensaio/admin`,{headers:{cookie:rp}})).status,403);
+    assert.equal((await fetch(`${origin}/sorteio/admin`,{headers:{cookie:paulo}})).status,200);
     const admin=await (await fetch(`${origin}/sorteio/admin`,{headers:{cookie:paulo}})).text();const pc=getcsrf(admin);
     const inviteResponse=await post('admin/invite',paulo,pc);assert.equal(inviteResponse.status,200);const secret=(await inviteResponse.text()).match(/convite#([A-Za-z0-9_-]{43})/)[1];
     await mobileChrome(async browser=>{
@@ -108,6 +118,13 @@ test('Pages Functions and D1 with a local OIDC provider', {timeout:180000}, asyn
     const check=wr('d1','execute','onca-test','--local','--json','--command','SELECT count(*) n,count(DISTINCT giver) g,count(DISTINCT recipient) r,sum(giver=recipient) self FROM draw_pairs');assert.equal(check.status,0);const expected=racing.status===303?5:4;assert.deepEqual(JSON.parse(check.stdout)[0].results[0],{n:expected,g:expected,r:expected,self:0});
     const result=await post('reveal',alice,ac);const first=await result.text();const secondResult=await (await post('reveal',alice,ac)).text();assert.equal(first,secondResult);
     const finalAdmin=await (await fetch(`${origin}/sorteio/admin`,{headers:{cookie:paulo}})).text();assert.match(finalAdmin,/Resultado de Jo/);
+
+    const logout=await post('logout',paulo,pc);
+    assert.equal(logout.status,303);
+    assert.match(logout.headers.get('set-cookie'),/^__Host-onca=;.*Max-Age=0/);
+    const signedOut=await fetch(`${origin}/sorteio/admin`,{headers:{cookie:paulo}});
+    assert.equal(signedOut.status,403);
+    assert.match(await signedOut.text(),/Entrar com Google/);
 
   } finally {if(chrome && chrome.exitCode === null){if(process.platform==='win32') spawnSync('taskkill',['/pid',String(chrome.pid),'/t','/f']); else chrome.kill(); if(chrome.exitCode === null) await new Promise(resolve=>chrome.once('exit',resolve));}if(child && child.exitCode === null){if(process.platform==='win32') spawnSync('taskkill',['/pid',String(child.pid),'/t','/f']); else child.kill(); if(child.exitCode === null) await new Promise(resolve=>child.once('exit',resolve));}provider.closeAllConnections();await new Promise(resolve=>provider.close(resolve));await rm(dir,{recursive:true,force:true,maxRetries:8,retryDelay:200});}
 });
