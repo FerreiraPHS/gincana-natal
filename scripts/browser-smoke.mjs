@@ -8,7 +8,13 @@ const temp = await mkdtemp(path.join(os.tmpdir(), 'onca-ui-'));
 const server = createServer(async (req, res) => {
   const file = new URL(req.url, 'http://localhost').pathname.replace(/^\/gincana-natal\/?/, '') || 'index.html';
   try {
-    const data = await readFile(path.join(process.cwd(), 'dist', file));
+    let data = await readFile(path.join(process.cwd(), 'dist', file));
+    if (file === 'index.html' && req.url.includes('fixture=podium')) {
+      const html = data.toString('utf8');
+      const button = html.match(/<button class="portrait-button"[\s\S]*?<\/button>/)?.[0];
+      if (!button) throw Error('Botao nao encontrado');
+      data = html.replace('<p class="podium-wait">', `<div class="podium-person">${button}</div><p class="podium-wait">`);
+    }
     const ext = path.extname(file);
     res.setHeader('Content-Type', {'.js':'text/javascript','.html':'text/html','.css':'text/css','.jpg':'image/jpeg'}[ext] || 'application/octet-stream');
     res.end(data);
@@ -32,6 +38,14 @@ try {
   const val=async expression=>(await call('Runtime.evaluate',{expression,returnByValue:true})).result.value;
   const state=await val(`({width:document.documentElement.scrollWidth,viewport:innerWidth,cards:document.querySelectorAll('.person').length,slots:document.querySelectorAll('.podium-slot').length,waiting:document.querySelectorAll('.podium-wait').length,closed:!document.querySelector('#sorteio-status').hidden,formHidden:document.querySelector('#sorteio-form').hidden,buttonHeight:document.querySelector('#snow-toggle').getBoundingClientRect().height,cardSize:getComputedStyle(document.querySelector('.day p')).fontSize})`);
   console.log(JSON.stringify(state));
+  const checkPodium=async () => {
+    const coords=await val(`(()=>[1,2,3].map(i=>{const r=document.querySelector('.podium-'+i+' .podium-step').getBoundingClientRect();return {left:r.left,top:r.top,bottom:r.bottom}}))()`);
+    assert.ok(coords[1].left < coords[0].left && coords[0].left < coords[2].left);
+    assert.ok(coords[0].top < coords[1].top && coords[1].top < coords[2].top);
+    assert.ok(Math.abs(coords[0].bottom-coords[1].bottom)<1 && Math.abs(coords[1].bottom-coords[2].bottom)<1);
+    console.log('Podio coordenadas',JSON.stringify(coords));
+  };
+  await checkPodium();
   assert.equal(state.width,state.viewport); assert.equal(state.cards,13); assert.equal(state.slots,3); assert.equal(state.waiting,3);
   assert.ok(state.closed && state.formHidden); assert.ok(state.buttonHeight>=44); assert.ok(parseFloat(state.cardSize)>=18);
   await val(`document.querySelector('#snow-toggle').click()`);
@@ -41,5 +55,39 @@ try {
   await new Promise(r=>setTimeout(r,300));
   assert.equal(await val(`document.querySelector('#snow-toggle').disabled`),true);
   assert.equal(await val(`document.querySelector('#snow-toggle').textContent`),'Neve pausada: movimento reduzido');
-  console.log('Controle da neve e movimento reduzido verificados.'); ws.close();
+  console.log('Controle da neve e movimento reduzido verificados.');
+  assert.equal(await val(`document.querySelectorAll('.person .portrait-button').length`),13);
+  await call('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});
+  await checkPodium();
+  await call('Page.bringToFront');
+  await call('Emulation.setFocusEmulationEnabled',{enabled:true});
+  await val(`document.querySelector('[data-portrait-name="Luciana"]').focus()`);
+  await call('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,text:'\r',unmodifiedText:'\r'});
+  await call('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+  await new Promise(r=>setTimeout(r,400));
+  let view=await val(`({open:document.querySelector('#portrait-dialog').open,name:document.querySelector('#portrait-name').textContent,src:document.querySelector('#portrait-large').getAttribute('src'),width:document.querySelector('#portrait-large').naturalWidth,focus:document.activeElement.id,modal:document.querySelector('#portrait-dialog').matches(':modal')})`);
+  console.log('desktop',JSON.stringify(view));
+  assert.ok(view.open && view.modal); assert.equal(view.name,'Luciana'); assert.ok(view.src.endsWith('/caricaturas/luciana.jpg?v=9000468c2204b459')); assert.equal(view.width,800); assert.equal(view.focus,'portrait-close');
+  await call('Input.dispatchKeyEvent',{type:'rawKeyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
+  await call('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
+  await new Promise(r=>setTimeout(r,100));
+  assert.equal(await val(`document.querySelector('#portrait-dialog').open`),false);
+  assert.equal(await val(`document.activeElement.dataset.portraitName`),'Luciana');
+  await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  await call('Emulation.setTouchEmulationEnabled',{enabled:true});
+  await call('Page.navigate',{url:`http://127.0.0.1:${server.address().port}/gincana-natal/?fixture=podium`});
+  await new Promise(r=>setTimeout(r,1200));
+  await val(`document.querySelector('.podium-person .portrait-button').scrollIntoView({block:'center'})`);
+  await new Promise(r=>setTimeout(r,1000));
+  let xy=await val(`(()=>{const r=document.querySelector('.podium-person .portrait-button').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);
+  await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[xy]}); await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await new Promise(r=>setTimeout(r,400));
+  view=await val(`(()=>{let img=document.querySelector('#portrait-large'),r=img.getBoundingClientRect();return {open:document.querySelector('#portrait-dialog').open,name:document.querySelector('#portrait-name').textContent,width:img.naturalWidth,fits:r.width<=innerWidth&&r.height<=innerHeight,focus:document.activeElement.id}})()`);
+  console.log('mobile podio',JSON.stringify(view)); assert.ok(view.open && view.fits); assert.equal(view.width,800); assert.ok(view.name); assert.equal(view.focus,'portrait-close');
+  xy=await val(`(()=>{const r=document.querySelector('#portrait-close').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);
+  await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[xy]}); await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await new Promise(r=>setTimeout(r,100));
+  assert.equal(await val(`document.querySelector('#portrait-dialog').open`),false);
+  assert.equal(await val(`document.activeElement.closest('.podium-person')!==null`),true);
+  console.log('Visualizador verificado por teclado e toque.'); ws.close();
 } finally { chrome.kill(); server.close(); await new Promise(r=>setTimeout(r,500)); await rm(temp,{recursive:true,force:true,maxRetries:5,retryDelay:200}); }

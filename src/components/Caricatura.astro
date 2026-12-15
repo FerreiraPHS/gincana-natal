@@ -1,0 +1,7 @@
+﻿---
+const { nome, imagem, base } = Astro.props;
+const src = `${base}${imagem}${nome === 'Luciana' ? '?v=9000468c2204b459' : ''}`;
+---
+<button class="portrait-button" type="button" aria-label={`Ampliar caricatura de ${nome}`} data-portrait-name={nome} data-portrait-src={src} aria-haspopup="dialog">
+  <img src={src} alt="" loading="lazy" />
+</button>
