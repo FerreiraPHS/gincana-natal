@@ -36,7 +36,7 @@ try {
   await call('Page.navigate',{url:`http://127.0.0.1:${server.address().port}/gincana-natal/`});
   await new Promise(r=>setTimeout(r,2000));
   const val=async expression=>(await call('Runtime.evaluate',{expression,returnByValue:true})).result.value;
-  const state=await val(`({width:document.documentElement.scrollWidth,viewport:innerWidth,cards:document.querySelectorAll('.person').length,slots:document.querySelectorAll('.podium-slot').length,waiting:document.querySelectorAll('.podium-wait').length,closed:!document.querySelector('#sorteio-status').hidden,formHidden:!document.querySelector('#sorteio-form'),buttonHeight:document.querySelector('#snow-toggle').getBoundingClientRect().height,cardSize:getComputedStyle(document.querySelector('.day p')).fontSize})`);
+  const state=await val(`({width:document.documentElement.scrollWidth,viewport:innerWidth,cards:document.querySelectorAll('.person').length,slots:document.querySelectorAll('.podium-slot').length,waiting:document.querySelectorAll('.podium-wait').length,closed:!document.querySelector('#sorteio-status').hidden,formHidden:!document.querySelector('#sorteio-form'),cardSize:getComputedStyle(document.querySelector('.day p')).fontSize})`);
   console.log(JSON.stringify(state));
   const checkPodium=async () => {
     const coords=await val(`(()=>[1,2,3].map(i=>{const r=document.querySelector('.podium-'+i+' .podium-step').getBoundingClientRect();return {left:r.left,top:r.top,bottom:r.bottom}}))()`);
@@ -64,15 +64,12 @@ try {
   assert.ok(neto.open && neto.width===800 && neto.src.endsWith('/caricaturas/joao-neto.jpg')); assert.equal(neto.name,'João (neto)');
   await val(`document.querySelector('#portrait-close').click()`);
   assert.equal(state.width,state.viewport); assert.equal(state.cards,15); assert.equal(state.slots,3); assert.equal(state.waiting,3);
-  assert.ok(state.closed && state.formHidden); assert.ok(state.buttonHeight>=44); assert.ok(parseFloat(state.cardSize)>=18);
-  await val(`document.querySelector('#snow-toggle').click()`);
-  assert.equal(await val(`document.querySelector('#snow-toggle').getAttribute('aria-pressed')`),'false');
-  assert.equal(await val(`getComputedStyle(document.querySelector('.snow')).display`),'none');
+  assert.ok(state.closed && state.formHidden); assert.ok(parseFloat(state.cardSize)>=18);
+  assert.equal(await val("document.querySelector('#snow-toggle') === null"),true);
+  assert.equal(await val("getComputedStyle(document.querySelector('.snow')).animationName"),'snow-fall');
   await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
-  await new Promise(r=>setTimeout(r,300));
-  assert.equal(await val(`document.querySelector('#snow-toggle').disabled`),true);
-  assert.equal(await val(`document.querySelector('#snow-toggle').textContent`),'Neve pausada: movimento reduzido');
-  console.log('Controle da neve e movimento reduzido verificados.');
+  assert.equal(await val("getComputedStyle(document.querySelector('.snow')).animationName"),'none');
+  assert.notEqual(await val("getComputedStyle(document.querySelector('.snow')).display"),'none');
   assert.equal(await val(`document.querySelectorAll('.person .portrait-button').length`),15);
   await call('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});
   await checkPodium();
