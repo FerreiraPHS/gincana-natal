@@ -47,8 +47,8 @@ test('Pages Functions and D1 with a local OIDC provider', {timeout:180000}, asyn
     child=spawn(process.execPath,[cli,'pages','dev','dist','--port',String(port),'--ip','127.0.0.1','-b','GOOGLE_CLIENT_ID=test-client','-b','GOOGLE_CLIENT_SECRET=test-secret','-b',`PUBLIC_ORIGIN=${origin}`],{cwd:dir,env:{...process.env,CI:'1',WRANGLER_SEND_METRICS:'false'},stdio:['ignore','pipe','pipe']});
     let output='';child.stdout.on('data',x=>output+=x);child.stderr.on('data',x=>output+=x);
     for(let i=0;i<120;i++){try{await fetch(origin);break;}catch{if(child.exitCode!==null)throw new Error(output);await new Promise(r=>setTimeout(r,250));}}
-    async function login(invite) {
-      const a=await fetch(`${origin}/sorteio/login`,invite?{method:'POST',body:new URLSearchParams({invite}),redirect:'manual'}:{redirect:'manual'});
+    async function login(invite, destination = '') {
+      const a=await fetch(`${origin}/sorteio/login${destination}`,invite?{method:'POST',body:new URLSearchParams({invite}),redirect:'manual'}:{redirect:'manual'});
       if(a.status!==303)return a;
       const temp=a.headers.get('set-cookie').split(';')[0];const b=await fetch(a.headers.get('location'),{redirect:'manual'});
       return fetch(b.headers.get('location'),{redirect:'manual',headers:{cookie:temp}});
@@ -74,7 +74,12 @@ test('Pages Functions and D1 with a local OIDC provider', {timeout:180000}, asyn
     const revealed=await (await rehearsalPost('reveal',rp,rc)).text();assert.match(revealed,/Você tirou<\/h2><p class="result">[^<]+/);assert.doesNotMatch(revealed,/id="special-result"/);assert.equal(revealed,await (await rehearsalPost('reveal',rp,rc)).text());
     const productionSnapshot=wr('d1','execute','onca-test','--local','--json','--command','SELECT opened,(SELECT count(*) FROM draw_people) AS people,(SELECT count(*) FROM draw_pairs) AS pairs FROM settings WHERE id=1');assert.deepEqual(JSON.parse(productionSnapshot.stdout)[0].results[0],{opened:0,people:2,pairs:0});
     subject='intruder';const intruder=await rehearsalLogin();assert.equal((await fetch(`${origin}/ensaio/admin`,{headers:{cookie:intruder}})).status,403);subject='fake-paulo';
-    const paulo=(await login()).headers.get('set-cookie').split(';')[0];
+    const adminEntry = await fetch(origin + '/sorteio/admin/');
+    assert.equal(adminEntry.status, 200);
+    assert.match(await adminEntry.text(), /href="\/sorteio\/login\?destino=painel"/);
+    const adminLogin = await login(undefined, '?destino=painel');
+    assert.equal(adminLogin.headers.get('location'), '/sorteio/admin');
+    const paulo=adminLogin.headers.get('set-cookie').split(';')[0];
     const currentRehearsal=await (await fetch(`${origin}/ensaio/`,{headers:{cookie:rp}})).text();
     assert.match(currentRehearsal,/action="\/ensaio\/logout"/);
     assert.match(currentRehearsal,/Conectado como <strong>fake-paulo<\/strong>/);
@@ -137,7 +142,7 @@ test('Pages Functions and D1 with a local OIDC provider', {timeout:180000}, asyn
     assert.equal(logout.status,303);
     assert.match(logout.headers.get('set-cookie'),/^__Host-onca=;.*Max-Age=0/);
     const signedOut=await fetch(`${origin}/sorteio/admin`,{headers:{cookie:paulo}});
-    assert.equal(signedOut.status,403);
+    assert.equal(signedOut.status,200);
     assert.match(await signedOut.text(),/Entrar com Google/);
 
   } finally {if(chrome && chrome.exitCode === null){if(process.platform==='win32') spawnSync('taskkill',['/pid',String(chrome.pid),'/t','/f']); else chrome.kill(); if(chrome.exitCode === null) await new Promise(resolve=>chrome.once('exit',resolve));}if(child && child.exitCode === null){if(process.platform==='win32') spawnSync('taskkill',['/pid',String(child.pid),'/t','/f']); else child.kill(); if(child.exitCode === null) await new Promise(resolve=>child.once('exit',resolve));}provider.closeAllConnections();await new Promise(resolve=>provider.close(resolve));await rm(dir,{recursive:true,force:true,maxRetries:8,retryDelay:200});}

@@ -104,10 +104,14 @@ export async function onRequest({request, env}) {
       if (!settings.opened) return html(200,`<h2>Olá, ${escape(person.name)}!</h2><p>Você está participando. O sorteio ainda está fechado; volte depois que Paulo abrir.</p>${adminLink}`);
       return html(200,`<h2>Olá, ${escape(person.name)}!</h2><p>O sorteio está aberto.</p>${revealButton("Revelar quem eu tirei")}${adminLink}`);
     }
+    if (request.method === 'GET' && url.pathname === '/sorteio/admin/') return redirect('/sorteio/admin');
     if (request.method === 'GET' && url.pathname === '/sorteio/admin') {
       if (!organizer) {
-        const loginLink = current?.kind === 'user' ? '' : '<p><a href="/sorteio/login">Entrar com Google</a></p>';
-        return html(403,`<p>Acesso restrito ao organizador.</p>${loginLink}`);
+        const loginLink = '<p><a href="/sorteio/login?destino=painel">Entrar com Google</a></p>';
+        if (current?.kind !== 'user') {
+          return html(200, '<h2>Painel do organizador</h2><p>Entre com a conta Google de organizador.</p>' + loginLink);
+        }
+        return html(403, '<h2>Acesso restrito ao organizador</h2><p>Para continuar, escolha a conta Google de organizador.</p>' + loginLink);
       }
       const people=(await db.prepare('SELECT id,name,special,google_sub FROM draw_people ORDER BY name').all()).results;
       let body='<h2>Painel do organizador</h2>';
@@ -127,7 +131,9 @@ export async function onRequest({request, env}) {
     if ((request.method === 'GET' || request.method === 'POST') && url.pathname === '/sorteio/login') {
       let inviteDigest=null;
       if (request.method === 'POST') { const raw=await request.text(); const secret=new URLSearchParams(raw).get('invite') || ''; if (raw.length>1024 || !/^[A-Za-z0-9_-]{43}$/.test(secret)) return html(400,'<p>Convite inválido.</p>'); inviteDigest=await hash(secret); if (!(await db.prepare('SELECT id FROM draw_invite WHERE id=1 AND digest=?').bind(inviteDigest).first())) return html(403,'<p>Este convite foi revogado ou é inválido.</p>'); }
-      const verifier=oidc.randomPKCECodeVerifier(), state=oidc.randomState(), nonce=oidc.randomNonce(), id=random();
+      const adminLogin = request.method === 'GET' && url.searchParams.get('destino') === 'painel';
+      const state = oidc.randomState() + (adminLogin ? '.admin' : '');
+      const verifier=oidc.randomPKCECodeVerifier(), nonce=oidc.randomNonce(), id=random();
       const config=await oidc.discovery(new URL('https://accounts.google.com'),env.GOOGLE_CLIENT_ID,env.GOOGLE_CLIENT_SECRET,undefined,{execute:[oidc.enableNonRepudiationChecks]});
       await db.batch([db.prepare('DELETE FROM sessions WHERE expires<?').bind(Date.now()),db.prepare('INSERT INTO sessions(id,kind,verifier,state,nonce,expires,invite_digest) VALUES (?,\'auth\',?,?,?,?,?)').bind(await hash(id),verifier,state,nonce,Date.now()+600000,inviteDigest)]);
       const location=oidc.buildAuthorizationUrl(config,{redirect_uri:`${env.PUBLIC_ORIGIN}/sorteio/callback`,scope:'openid profile',prompt:'select_account',code_challenge:await oidc.calculatePKCECodeChallenge(verifier),code_challenge_method:'S256',state,nonce});
@@ -143,7 +149,8 @@ export async function onRequest({request, env}) {
       const id=random(), csrf=random();
       const displayName=typeof claims.name==='string' ? claims.name.trim().replace(/\s+/g,' ') : '';
       await db.prepare("INSERT INTO sessions(id,kind,sub,csrf,expires,display_name,invite_digest) VALUES (?,'user',?,?,?,?,?)").bind(await hash(id),claims.sub,csrf,Date.now()+3600000,displayName,auth.invite_digest).run();
-      return redirect('/sorteio/',cookie(id));
+      const destination = auth.state.endsWith('.admin') ? '/sorteio/admin' : '/sorteio/';
+      return redirect(destination,cookie(id));
     }
     if (request.method === 'POST') {
       const origin=request.headers.get('origin'), site=request.headers.get('sec-fetch-site');
