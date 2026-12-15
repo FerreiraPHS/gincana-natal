@@ -1,2 +1,4 @@
 User-agent: *
+Allow: /$
+Allow: /gincana-natal-2026-compartilhar.jpg$
 Disallow: /

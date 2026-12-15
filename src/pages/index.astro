@@ -13,9 +13,31 @@ const people = data.participantes.map(name => {
   return { name, total, posicao: publicRanking.get(name)?.posicao ?? null };
 }).sort((a,b)=>b.total-a.total || (a.posicao ?? 999)-(b.posicao ?? 999) || a.name.localeCompare(b.name,'pt-BR'));
 const podium = organizarPodio(people);
+const title = 'Gincana de Natal 2026';
+const description = 'Dez dias de brincadeiras, memórias e espírito de Natal em família.';
+const pageUrl = new URL(base, Astro.site);
+const shareImage = new URL('gincana-natal-2026-compartilhar.jpg', pageUrl);
+const shareAlt = 'Gincana de Natal 2026, com estrela dourada e presentes de Natal';
 
 ---
-<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="robots" content="noindex,nofollow"/><meta name="theme-color" content="#101d1a"/><title>Gincana de Natal 2026</title><meta name="description" content="Dez dias de brincadeiras, memórias e espírito de Natal em família."/></head><body>
+<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="robots" content="noindex,nofollow" />
+  <meta name="theme-color" content="#101d1a" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="icon" type="image/png" sizes="180x180" href={base + 'gincana-natal-icon.png'} />
+  <link rel="apple-touch-icon" href={base + 'gincana-natal-icon.png'} />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:url" content={pageUrl.href} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:image" content={shareImage.href} />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={shareAlt} />
+  <meta name="twitter:card" content="summary_large_image" />
+</head><body>
 <header><a class="brand" href="#inicio"><span>✦</span> NATAL <small>2026</small></a><nav><a href="#jornada">A jornada</a><a href="#placar">Placar</a><a href="#onca">Amigo da onça</a></nav><a class="header-link" href="#jornada">Explorar <span>✦</span></a></header>
 <div class="snow" aria-hidden="true"></div><main id="inicio"><section class="hero"><div class="stars" aria-hidden="true">✦　　·　　 ✧　　　·　　 ✦</div><div class="hero-inner"><p class="eyebrow">UMA CELEBRAÇÃO EM FAMÍLIA <span>✦</span> 15 — 24 DE DEZEMBRO</p><h1>O melhor presente<br/>é estarmos <em>juntos.</em></h1><p class="lead">Dez dias, uma família e muitas histórias para contar. Que comecem as brincadeiras!</p><a class="button" href="#jornada">Descubra a gincana <span>✦</span></a></div><div class="hero-bottom"><span>EDIÇÃO ESPECIAL · 2026</span><span>FEITO PARA A NOSSA FAMÍLIA &nbsp; ✳</span></div></section>
 <Contagem />
