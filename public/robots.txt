@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /$
+Allow: /sorteio/convite$
 Allow: /gincana-natal-2026-compartilhar.jpg$
 Disallow: /

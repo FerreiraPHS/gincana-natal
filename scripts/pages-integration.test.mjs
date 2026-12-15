@@ -87,6 +87,12 @@ test('Pages Functions and D1 with a local OIDC provider', {timeout:180000}, asyn
     assert.equal((await fetch(`${origin}/sorteio/admin`,{headers:{cookie:paulo}})).status,200);
     const admin=await (await fetch(`${origin}/sorteio/admin`,{headers:{cookie:paulo}})).text();const pc=getcsrf(admin);
     const inviteResponse=await post('admin/invite',paulo,pc);assert.equal(inviteResponse.status,200);const secret=(await inviteResponse.text()).match(/convite#([A-Za-z0-9_-]{43})/)[1];
+    const publicInvite = await (await fetch(origin + '/sorteio/convite')).text();
+    assert.ok(publicInvite.includes(`property="og:image" content="${origin}/gincana-natal-2026-compartilhar.jpg"`));
+    assert.ok(publicInvite.includes(`property="og:url" content="${origin}/sorteio/convite"`));
+    assert.ok(!publicInvite.includes(secret));
+    const privateAdmin = await (await fetch(origin + '/sorteio/admin', {headers:{cookie:paulo}})).text();
+    assert.doesNotMatch(privateAdmin, /property="og:image"/);
     await mobileChrome(async browser=>{
       const {navigate,evaluate,waitFor}=browser;
       await navigate(`${origin}/sorteio/convite`);

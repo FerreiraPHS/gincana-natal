@@ -4,10 +4,10 @@ import * as oidc from 'openid-client';
 const random = () => oidc.randomState();
 const hash = async value => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))), b => b.toString(16).padStart(2,'0')).join('');
 const escape = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const page = body => `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Amigo da Onça | Gincana de Natal</title><link rel="icon" type="image/png" href="/gincana-natal-icon.png"><style>
+const page = (body, metadata = '') => `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Amigo da Onça | Gincana de Natal</title><link rel="icon" type="image/png" href="/gincana-natal-icon.png">${metadata}<style>
 *{box-sizing:border-box}body{margin:0;background:#0b201a;color:#fbf3e2;font:18px/1.55 system-ui,sans-serif;background-image:radial-gradient(circle at 12% 10%,#c8aa6c44 1px,transparent 2px),radial-gradient(circle at 85% 20%,#fff8 1px,transparent 2px);background-size:90px 90px,120px 120px}main{max-width:680px;margin:4vh auto;padding:clamp(24px,6vw,56px);background:#17362a;border:1px solid #c9a765;outline:1px solid #7d2433;outline-offset:-10px;box-shadow:0 20px 60px #0006}h1{font:500 clamp(2.6rem,8vw,4rem)/1.05 Georgia,serif;margin:.3em 0;color:#f7e4ba}h2{font:1.6rem Georgia,serif;color:#f2d7a1}.eyebrow{font-size:.8rem;letter-spacing:.18em;color:#dfc085;font-weight:700}.gift{font-size:2rem}a,button{display:inline-block;background:#d4b579;color:#14271c;padding:14px 22px;border:0;font:700 1rem system-ui;border-radius:4px;cursor:pointer;text-decoration:none;min-height:50px}a.back,a.secondary,button.secondary{background:transparent;color:#f1d9a6;border:1px solid #b89a64}a.back{margin-top:2rem}button:hover,a:hover{filter:brightness(1.15)}:focus-visible{outline:3px solid #fff;outline-offset:4px}form{margin:1.5em 0}.session{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.65rem;margin:1.15em 0;padding-bottom:1em;border-bottom:1px solid #a98d5b}.session span{overflow-wrap:anywhere}textarea{width:100%;min-height:240px;padding:12px;font:16px/1.5 system-ui;border:2px solid #c9a765;border-radius:4px}#invite-link{display:block;width:100%;padding:12px;margin-bottom:12px;border:1px solid #c9a765;border-radius:4px;font:inherit}label{display:block;font-weight:700;margin-bottom:8px}.result{font:2rem Georgia,serif;color:#f4d99c;overflow-wrap:anywhere}.result-card{margin:1.35rem 0;padding:clamp(18px,5vw,32px);background:#f7e4ba;color:#14271c;border:2px solid #c9a765;border-radius:8px}.result-card h2,.result-card h3{margin:0;color:inherit;font:700 1.125rem/1.4 system-ui,sans-serif}.result-card .result{margin:.4em 0;font:700 clamp(1.9rem,7vw,3rem)/1.12 Georgia,serif;color:inherit}.result-card p:last-child{margin-bottom:0}.note{color:#d4d9c9}small{color:#d4d9c9}hr{border:0;border-top:1px solid #a98d5b;margin:2em 0}</style><main><span class="gift" aria-hidden="true">&#10022;</span><p class="eyebrow">GINCANA DE NATAL</p><h1>Amigo da Onça</h1>${body}<hr><small>Presente acima de R$ 50,00</small><br><a class="back" href="/">&#8592; Voltar para a gincana</a></main></html>`;
 const headers = {'Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"};
-const renderPage = (status, body, invitePage = false) => new Response(page(body), {status,headers:{...headers,...(invitePage ? {'Content-Security-Policy':headers['Content-Security-Policy'].replace("form-action 'self'","form-action 'self' https://accounts.google.com")} : {}),'Content-Type':'text/html; charset=utf-8'}});
+const renderPage = (status, body, invitePage = false, metadata = '') => new Response(page(body, metadata), {status,headers:{...headers,...(invitePage ? {'Content-Security-Policy':headers['Content-Security-Policy'].replace("form-action 'self'","form-action 'self' https://accounts.google.com")} : {}),'Content-Type':'text/html; charset=utf-8'}});
 const redirect = (location, cookie) => new Response(null,{status:303,headers:{...headers,Location:location,...(cookie ? {'Set-Cookie':cookie}: {})}});
 const cookie = (token, maxAge = 3600) => `__Host-onca=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
 
@@ -18,8 +18,22 @@ export async function onRequest({request, env}) {
   const db = env.DB.withSession('first-primary');
   const token = (request.headers.get('cookie') || '').split(';').map(x=>x.trim()).find(x=>x.startsWith('__Host-onca='))?.slice(12);
   const sessionId = token ? await hash(token) : '';
+  const invitationMetadata = request.method === 'GET' && url.pathname === '/sorteio/convite' && !env.__ENSAIO_INTERNAL
+    ? `<meta name="robots" content="noindex,nofollow">
+      <meta property="og:type" content="website">
+      <meta property="og:locale" content="pt_BR">
+      <meta property="og:title" content="Convite para o Amigo da Onça">
+      <meta property="og:description" content="Participe do Amigo da Onça da Gincana de Natal 2026.">
+      <meta property="og:url" content="${escape(url.origin)}/sorteio/convite">
+      <meta property="og:image" content="${escape(url.origin)}/gincana-natal-2026-compartilhar.jpg">
+      <meta property="og:image:type" content="image/jpeg">
+      <meta property="og:image:width" content="1200">
+      <meta property="og:image:height" content="630">
+      <meta property="og:image:alt" content="Gincana de Natal 2026, com estrela dourada e presentes de Natal">
+      <meta name="twitter:card" content="summary_large_image">`
+    : '';
   let accountBar = '';
-  const html = (status, body, invitePage = false) => renderPage(status, accountBar + body, invitePage);
+  const html = (status, body, invitePage = false) => renderPage(status, accountBar + body, invitePage, invitationMetadata);
   try {
     const current = sessionId ? await db.prepare('SELECT * FROM sessions WHERE id=? AND expires>?').bind(sessionId,Date.now()).first() : null;
     const person = current?.kind === 'user' ? await db.prepare('SELECT id,name FROM draw_people WHERE google_sub=?').bind(current.sub).first() : null;
