@@ -1,6 +1,7 @@
 """Project confirmed bot events into public data. Never copy the private state."""
 import json, os, re, shutil, subprocess, sys
 from pathlib import Path
+from ranking import calcular
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'src/data/public.json'
@@ -43,6 +44,9 @@ def project(public, state, event):
             if name in allowed and isinstance(value, int) and not isinstance(value, bool):
                 scores[name] = scores.get(name, 0) + value
         output['pontos'] = scores
+        publicados = {d: dados for d, dados in state.get('dias', {}).items() if d <= day and dados.get('resultado_enviada_id')}
+        participantes = {numero: nome for numero, nome in names.items() if nome in allowed}
+        public['ranking'] = calcular(participantes, publicados, day)
     return public
 
 def main():
