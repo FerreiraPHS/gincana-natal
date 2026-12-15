@@ -2,11 +2,10 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-test('build integra formulario fechado e modulo com base do Pages', async () => {
+test('build permanece fechado sem link de login configurado', async () => {
   const html = await readFile('dist/index.html', 'utf8');
-  assert.match(html, /<p\b[^>]*id="sorteio-status"[^>]*>[^<]*Sorteio fechado/);
-  assert.match(html, /<form\b(?=[^>]*id="sorteio-form")(?=[^>]*data-envelopes="\/gincana-natal\/sorteio-envelopes\.json")(?=[^>]*\bhidden\b)[^>]*>/);
-  for (const id of ['sorteio-nome', 'sorteio-codigo', 'sorteio-resultado']) assert.match(html, new RegExp(`<[^>]+id="${id}"`));
-  assert.match(html, /<script\b(?=[^>]*type="module")(?=[^>]*src="\/gincana-natal\/sorteio\.js")[^>]*>/);
+  if (process.env.PUBLIC_SORTEIO_URL) assert.match(html, /Consultar com Google/);
+  else { assert.match(html, /<p\b[^>]*id="sorteio-status"[^>]*>[^<]*Sorteio fechado/); assert.doesNotMatch(html, /Consultar com Google/); }
+  assert.doesNotMatch(html, /id="sorteio-form"/);
   assert.match(html, /Presente acima de R\$ 50,00/);
 });

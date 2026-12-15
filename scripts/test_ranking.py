@@ -8,6 +8,13 @@ spec.loader.exec_module(sync)
 project = sync.project
 
 class RankingTest(unittest.TestCase):
+    def test_identificador_nao_numerico_joao_neto(self):
+        state = {'participantes': {'joao-neto': 'João (neto)', '123': 'João'}, 'dias': {'2026-12-15': {'resultado_enviada_id': 'id', 'pontos': [{'numero':'joao-neto','pontos':10,'hora':'2026-12-15 12:12'}, {'numero':'123','pontos':5,'hora':'2026-12-15 12:13'}]}}}
+        public = project({'participantes':['João','João (neto)'],'dias':{}}, state, {'dia':'2026-12-15','tipo':'resultado','id':'id'})
+        self.assertEqual(public['dias']['15']['pontos'], {'João (neto)':10, 'João':5})
+        self.assertEqual([(r['nome'],r['posicao']) for r in public['ranking']], [('João (neto)',1),('João',2)])
+        self.assertNotIn('joao-neto', str(public))
+
     def test_cronologia_e_empates(self):
         names = {'1': 'Ana', '2': 'Bia', '3': 'Caio', '4': 'Duda'}
         def p(n, hora, **kw): return dict(numero=n, pontos=10, hora=hora, **kw)

@@ -1,0 +1,5 @@
+{
+  "name": "gincana-onca-admin",
+  "compatibility_date": "2026-12-01",
+  "d1_databases": [{"binding":"DB","database_name":"gincana-onca","database_id":"30ae3274-62ac-48c5-be14-1bbe047b8f15","migrations_dir":"migrations"}]
+}

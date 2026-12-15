@@ -11,7 +11,7 @@ const server = createServer(async (req, res) => {
     let data = await readFile(path.join(process.cwd(), 'dist', file));
     if (file === 'index.html' && req.url.includes('fixture=podium')) {
       const html = data.toString('utf8');
-      const button = html.match(/<button class="portrait-button"[\s\S]*?<\/button>/)?.[0];
+      const button = html.match(/<button class="portrait-button"[^>]*data-portrait-name="João \(neto\)"[\s\S]*?<\/button>/)?.[0];
       if (!button) throw Error('Botao nao encontrado');
       data = html.replace('<p class="podium-wait">', `<div class="podium-person">${button}</div><p class="podium-wait">`);
     }
@@ -36,7 +36,7 @@ try {
   await call('Page.navigate',{url:`http://127.0.0.1:${server.address().port}/gincana-natal/`});
   await new Promise(r=>setTimeout(r,2000));
   const val=async expression=>(await call('Runtime.evaluate',{expression,returnByValue:true})).result.value;
-  const state=await val(`({width:document.documentElement.scrollWidth,viewport:innerWidth,cards:document.querySelectorAll('.person').length,slots:document.querySelectorAll('.podium-slot').length,waiting:document.querySelectorAll('.podium-wait').length,closed:!document.querySelector('#sorteio-status').hidden,formHidden:document.querySelector('#sorteio-form').hidden,buttonHeight:document.querySelector('#snow-toggle').getBoundingClientRect().height,cardSize:getComputedStyle(document.querySelector('.day p')).fontSize})`);
+  const state=await val(`({width:document.documentElement.scrollWidth,viewport:innerWidth,cards:document.querySelectorAll('.person').length,slots:document.querySelectorAll('.podium-slot').length,waiting:document.querySelectorAll('.podium-wait').length,closed:!document.querySelector('#sorteio-status').hidden,formHidden:!document.querySelector('#sorteio-form'),buttonHeight:document.querySelector('#snow-toggle').getBoundingClientRect().height,cardSize:getComputedStyle(document.querySelector('.day p')).fontSize})`);
   console.log(JSON.stringify(state));
   const checkPodium=async () => {
     const coords=await val(`(()=>[1,2,3].map(i=>{const r=document.querySelector('.podium-'+i+' .podium-step').getBoundingClientRect();return {left:r.left,top:r.top,bottom:r.bottom}}))()`);
@@ -57,7 +57,13 @@ try {
   const lucas = await val(`({open:document.querySelector('#portrait-dialog').open,name:document.querySelector('#portrait-name').textContent,width:document.querySelector('#portrait-large').naturalWidth,src:document.querySelector('#portrait-large').getAttribute('src')})`);
   assert.ok(lucas.open && lucas.width > 0 && lucas.src.endsWith('/caricaturas/lucas.jpg')); assert.equal(lucas.name,'Lucas');
   await val(`document.querySelector('#portrait-close').click()`);
-  assert.equal(state.width,state.viewport); assert.equal(state.cards,14); assert.equal(state.slots,3); assert.equal(state.waiting,3);
+  await val(`document.querySelector('[data-portrait-name="João (neto)"]').click()`);
+  await new Promise(r=>setTimeout(r,400));
+  const neto = await val(`({open:document.querySelector('#portrait-dialog').open,name:document.querySelector('#portrait-name').textContent,width:document.querySelector('#portrait-large').naturalWidth,src:document.querySelector('#portrait-large').getAttribute('src')})`);
+  console.log('João (neto)', JSON.stringify(neto));
+  assert.ok(neto.open && neto.width===800 && neto.src.endsWith('/caricaturas/joao-neto.jpg')); assert.equal(neto.name,'João (neto)');
+  await val(`document.querySelector('#portrait-close').click()`);
+  assert.equal(state.width,state.viewport); assert.equal(state.cards,15); assert.equal(state.slots,3); assert.equal(state.waiting,3);
   assert.ok(state.closed && state.formHidden); assert.ok(state.buttonHeight>=44); assert.ok(parseFloat(state.cardSize)>=18);
   await val(`document.querySelector('#snow-toggle').click()`);
   assert.equal(await val(`document.querySelector('#snow-toggle').getAttribute('aria-pressed')`),'false');
@@ -67,7 +73,7 @@ try {
   assert.equal(await val(`document.querySelector('#snow-toggle').disabled`),true);
   assert.equal(await val(`document.querySelector('#snow-toggle').textContent`),'Neve pausada: movimento reduzido');
   console.log('Controle da neve e movimento reduzido verificados.');
-  assert.equal(await val(`document.querySelectorAll('.person .portrait-button').length`),14);
+  assert.equal(await val(`document.querySelectorAll('.person .portrait-button').length`),15);
   await call('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});
   await checkPodium();
   await call('Page.bringToFront');
@@ -94,7 +100,7 @@ try {
   await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[xy]}); await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   await new Promise(r=>setTimeout(r,400));
   view=await val(`(()=>{let img=document.querySelector('#portrait-large'),r=img.getBoundingClientRect();return {open:document.querySelector('#portrait-dialog').open,name:document.querySelector('#portrait-name').textContent,width:img.naturalWidth,fits:r.width<=innerWidth&&r.height<=innerHeight,focus:document.activeElement.id}})()`);
-  console.log('mobile podio',JSON.stringify(view)); assert.ok(view.open && view.fits); assert.equal(view.width,800); assert.ok(view.name); assert.equal(view.focus,'portrait-close');
+  console.log('mobile podio',JSON.stringify(view)); assert.ok(view.open && view.fits); assert.equal(view.width,800); assert.equal(view.name,'João (neto)'); assert.equal(view.focus,'portrait-close');
   xy=await val(`(()=>{const r=document.querySelector('#portrait-close').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);
   await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[xy]}); await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   await new Promise(r=>setTimeout(r,100));

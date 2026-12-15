@@ -13,6 +13,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      PUBLIC_SORTEIO_URL: ${{ vars.PUBLIC_SORTEIO_URL }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,6 +24,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: node --test scripts/*.test.mjs
+      - run: node --test backend/*.test.mjs
       - run: python3 -m unittest discover -s scripts -p 'test*.py'
       - uses: actions/upload-pages-artifact@v3
         with:
