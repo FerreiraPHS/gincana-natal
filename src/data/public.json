@@ -19,7 +19,21 @@
   "dias": {
     "15": {
       "titulo": "🎄 *Gincana de Natal, dia 1: Elfo por um dia* 🧝",
-      "texto": "🎄 *Gincana de Natal, dia 1: Elfo por um dia* 🧝\nFamília, começou! Transforme uma foto sua em ajudante do Papai Noel.\n\nComo fazer (grátis):\n1. Abra o Gemini ou o ChatGPT e entre com sua conta.\nGemini: https://gemini.google.com\nChatGPT: https://chatgpt.com\n2. Toque no + e envie uma foto sua, com o rosto bem visível.\n3. Copie a próxima mensagem e cole lá. 👇\n\nTransforme a pessoa desta foto em um ajudante do Papai Noel na oficina de brinquedos do Polo Norte. Mantenha o rosto igual. Foto realista.\n\n4. Se não gostar, peça o ajuste. Ex.: \"deixe a roupa vermelha\".\n5. Salve a imagem e mande aqui.\n⏰ Até as 21h. Vale 10 pontos.\n💡 Se você tiver um assistente pessoal, como o Muse ou o Dot, também pode pedir para ele gerar ou ajudar."
+      "texto": "🎄 *Gincana de Natal, dia 1: Elfo por um dia* 🧝\nFamília, começou! Transforme uma foto sua em ajudante do Papai Noel.\n\nComo fazer (grátis):\n1. Abra o Gemini ou o ChatGPT e entre com sua conta.\nGemini: https://gemini.google.com\nChatGPT: https://chatgpt.com\n2. Toque no + e envie uma foto sua, com o rosto bem visível.\n3. Copie a próxima mensagem e cole lá. 👇\n\nTransforme a pessoa desta foto em um ajudante do Papai Noel na oficina de brinquedos do Polo Norte. Mantenha o rosto igual. Foto realista.\n\n4. Se não gostar, peça o ajuste. Ex.: \"deixe a roupa vermelha\".\n5. Salve a imagem e mande aqui.\n⏰ Até as 21h. Vale 10 pontos.\n💡 Se você tiver um assistente pessoal, como o Muse ou o Dot, também pode pedir para ele gerar ou ajudar.",
+      "pontos": {
+        "Amanda": 10,
+        "Pablo": 10,
+        "André": 10,
+        "Tiago Rosa": 10,
+        "João": 10,
+        "Pedro Henrique": 10,
+        "Luciana": 10,
+        "Arthur": 10,
+        "Vó Nelcinda": 10,
+        "Fabiana": 10,
+        "Cris": 10,
+        "João (neto)": 10
+      }
     }
   },
   "imagens": {
@@ -38,5 +52,82 @@
     "Fernando": "caricaturas/fernando.jpg",
     "Pablo": "caricaturas/pablo.jpg",
     "Lucas": "caricaturas/lucas.jpg"
-  }
+  },
+  "ranking": [
+    {
+      "nome": "Amanda",
+      "pontos": 10,
+      "posicao": 1
+    },
+    {
+      "nome": "Pablo",
+      "pontos": 10,
+      "posicao": 2
+    },
+    {
+      "nome": "Fabiana",
+      "pontos": 10,
+      "posicao": 3
+    },
+    {
+      "nome": "André",
+      "pontos": 10,
+      "posicao": 4
+    },
+    {
+      "nome": "Cris",
+      "pontos": 10,
+      "posicao": 5
+    },
+    {
+      "nome": "Tiago Rosa",
+      "pontos": 10,
+      "posicao": 6
+    },
+    {
+      "nome": "João",
+      "pontos": 10,
+      "posicao": 7
+    },
+    {
+      "nome": "Pedro Henrique",
+      "pontos": 10,
+      "posicao": 8
+    },
+    {
+      "nome": "Luciana",
+      "pontos": 10,
+      "posicao": 9
+    },
+    {
+      "nome": "Arthur",
+      "pontos": 10,
+      "posicao": 10
+    },
+    {
+      "nome": "Vó Nelcinda",
+      "pontos": 10,
+      "posicao": 11
+    },
+    {
+      "nome": "João (neto)",
+      "pontos": 10,
+      "posicao": 12
+    },
+    {
+      "nome": "Fernando",
+      "pontos": 0,
+      "posicao": 13
+    },
+    {
+      "nome": "Júlia",
+      "pontos": 0,
+      "posicao": 13
+    },
+    {
+      "nome": "Lucas",
+      "pontos": 0,
+      "posicao": 13
+    }
+  ]
 }
