@@ -41,7 +41,17 @@
     },
     "17": {
       "titulo": "📸 *Dia 3: Flagra com famoso*",
-      "texto": "📸 *Dia 3: Flagra com famoso*\nVocê na fila do banco ao lado do Papai Noel!\n\nAbra o Gemini ou o ChatGPT, envie uma foto sua e cole o texto da próxima mensagem. 👇\nGemini: https://gemini.google.com\nChatGPT: https://chatgpt.com\n\nColoque a pessoa desta foto na fila do banco ao lado do Papai Noel, como um flagra de celular. Mantenha o rosto igual.\n\nPode trocar o personagem (Grinch, rena Rudolph, boneco de neve) e o lugar.\nMande a imagem com uma legenda até as 21h. Vale 10 pontos.\n💡 Se você tiver um assistente pessoal, como o Muse ou o Dot, também pode pedir para ele gerar ou ajudar."
+      "texto": "📸 *Dia 3: Flagra com famoso*\nVocê na fila do banco ao lado do Papai Noel!\n\nAbra o Gemini ou o ChatGPT, envie uma foto sua e cole o texto da próxima mensagem. 👇\nGemini: https://gemini.google.com\nChatGPT: https://chatgpt.com\n\nColoque a pessoa desta foto na fila do banco ao lado do Papai Noel, como um flagra de celular. Mantenha o rosto igual.\n\nPode trocar o personagem (Grinch, rena Rudolph, boneco de neve) e o lugar.\nMande a imagem com uma legenda até as 21h. Vale 10 pontos.\n💡 Se você tiver um assistente pessoal, como o Muse ou o Dot, também pode pedir para ele gerar ou ajudar.",
+      "pontos": {
+        "Fabiana": 10,
+        "André": 10,
+        "João": 10,
+        "Cris": 10,
+        "Pedro Henrique": 10,
+        "Pablo": 10,
+        "Tiago Rosa": 10,
+        "Arthur": 10
+      }
     }
   },
   "imagens": {
@@ -63,52 +73,52 @@
   },
   "ranking": [
     {
-      "nome": "Amanda",
-      "pontos": 10,
+      "nome": "Pablo",
+      "pontos": 20,
       "posicao": 1
     },
     {
-      "nome": "Pablo",
-      "pontos": 10,
+      "nome": "Fabiana",
+      "pontos": 20,
       "posicao": 2
     },
     {
-      "nome": "Fabiana",
-      "pontos": 10,
+      "nome": "André",
+      "pontos": 20,
       "posicao": 3
     },
     {
-      "nome": "André",
-      "pontos": 10,
+      "nome": "Cris",
+      "pontos": 20,
       "posicao": 4
     },
     {
-      "nome": "Cris",
-      "pontos": 10,
+      "nome": "Tiago Rosa",
+      "pontos": 20,
       "posicao": 5
     },
     {
-      "nome": "Tiago Rosa",
-      "pontos": 10,
+      "nome": "João",
+      "pontos": 20,
       "posicao": 6
     },
     {
-      "nome": "João",
-      "pontos": 10,
+      "nome": "Pedro Henrique",
+      "pontos": 20,
       "posicao": 7
     },
     {
-      "nome": "Pedro Henrique",
-      "pontos": 10,
+      "nome": "Arthur",
+      "pontos": 20,
       "posicao": 8
     },
     {
-      "nome": "Luciana",
+      "nome": "Amanda",
       "pontos": 10,
       "posicao": 9
     },
     {
-      "nome": "Arthur",
+      "nome": "Luciana",
       "pontos": 10,
       "posicao": 10
     },
