@@ -61,7 +61,16 @@
     },
     "18": {
       "titulo": "🎵 *Dia 4: Jingle da família*",
-      "texto": "🎵 *Dia 4: Jingle da família*\nVamos criar a nossa música de Natal!\n\n1. Abra o Suno ou o Gemini e entre com sua conta.\nSuno: https://suno.com\nGemini: https://gemini.google.com\n2. No Suno, toque em \"Create\"; no Gemini, escolha \"Criar música\" nas ferramentas. Cole o texto da próxima mensagem, trocando o que está entre colchetes. 👇\n\nMúsica de Natal alegre em português sobre a nossa família, citando [parente 1], [parente 2] e [prato da ceia].\n\n3. Ouça e compartilhe a música: copie o link ou baixe o áudio ou vídeo.\n4. Mande o link, áudio ou vídeo aqui até as 21h. Vale 10 pontos.\n💡 Se você tiver um assistente pessoal, como o Muse ou o Dot, também pode pedir para ele gerar ou ajudar."
+      "texto": "🎵 *Dia 4: Jingle da família*\nVamos criar a nossa música de Natal!\n\n1. Abra o Suno ou o Gemini e entre com sua conta.\nSuno: https://suno.com\nGemini: https://gemini.google.com\n2. No Suno, toque em \"Create\"; no Gemini, escolha \"Criar música\" nas ferramentas. Cole o texto da próxima mensagem, trocando o que está entre colchetes. 👇\n\nMúsica de Natal alegre em português sobre a nossa família, citando [parente 1], [parente 2] e [prato da ceia].\n\n3. Ouça e compartilhe a música: copie o link ou baixe o áudio ou vídeo.\n4. Mande o link, áudio ou vídeo aqui até as 21h. Vale 10 pontos.\n💡 Se você tiver um assistente pessoal, como o Muse ou o Dot, também pode pedir para ele gerar ou ajudar.",
+      "pontos": {
+        "Pablo": 10,
+        "Luciana": 10,
+        "Fabiana": 10,
+        "Pedro Henrique": 30,
+        "João (neto)": 10,
+        "Arthur": 10,
+        "João": 10
+      }
     }
   },
   "imagens": {
@@ -84,61 +93,61 @@
   "ranking": [
     {
       "nome": "Pedro Henrique",
-      "pontos": 70,
+      "pontos": 100,
       "posicao": 1
     },
     {
       "nome": "Fabiana",
-      "pontos": 52,
+      "pontos": 62,
       "posicao": 2
     },
     {
       "nome": "Luciana",
-      "pontos": 50,
+      "pontos": 60,
       "posicao": 3
     },
     {
       "nome": "Pablo",
-      "pontos": 28,
+      "pontos": 38,
       "posicao": 4
+    },
+    {
+      "nome": "João",
+      "pontos": 30,
+      "posicao": 5
+    },
+    {
+      "nome": "Arthur",
+      "pontos": 30,
+      "posicao": 6
     },
     {
       "nome": "André",
       "pontos": 20,
-      "posicao": 5
+      "posicao": 7
     },
     {
       "nome": "Cris",
       "pontos": 20,
-      "posicao": 6
+      "posicao": 8
     },
     {
       "nome": "Tiago Rosa",
       "pontos": 20,
-      "posicao": 7
-    },
-    {
-      "nome": "João",
-      "pontos": 20,
-      "posicao": 8
-    },
-    {
-      "nome": "Arthur",
-      "pontos": 20,
       "posicao": 9
+    },
+    {
+      "nome": "João (neto)",
+      "pontos": 20,
+      "posicao": 10
     },
     {
       "nome": "Amanda",
       "pontos": 10,
-      "posicao": 10
-    },
-    {
-      "nome": "Vó Nelcinda",
-      "pontos": 10,
       "posicao": 11
     },
     {
-      "nome": "João (neto)",
+      "nome": "Vó Nelcinda",
       "pontos": 10,
       "posicao": 12
     },
