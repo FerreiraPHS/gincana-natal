@@ -74,7 +74,13 @@
     },
     "19": {
       "titulo": "🍿 *Dia 5: Estreia nos cinemas*",
-      "texto": "🍿 *Dia 5: Estreia nos cinemas*\n\nA família vai estrear no pôster de um filme de Natal! 🎬🎄\n\nEnvie uma ou mais fotos da família ao ChatGPT ou Gemini e cole o texto da próxima mensagem, trocando o título e a frase. 👇\n\nGemini: https://gemini.google.com\nChatGPT: https://chatgpt.com\n\nCrie um pôster de um filme de Natal com estas pessoas no elenco. Título: [seu título]. Frase: [sua frase]. Mantenha os rostos iguais.\n\nMande o pôster aqui até as 21h. Cada entrega vale *10 pontos*! 🎄\n\nO pôster que receber mais reações ganha *20 pontos extras*. Para essa contagem, valem todos os emojis, desde que sejam reações às fotos de quem participar da tarefa. 😍👏❤️\n\n💡 Se você tiver um assistente pessoal, como o Muse ou o Dot, também pode pedir ajuda para criar o pôster."
+      "texto": "🍿 *Dia 5: Estreia nos cinemas*\n\nA família vai estrear no pôster de um filme de Natal! 🎬🎄\n\nEnvie uma ou mais fotos da família ao ChatGPT ou Gemini e cole o texto da próxima mensagem, trocando o título e a frase. 👇\n\nGemini: https://gemini.google.com\nChatGPT: https://chatgpt.com\n\nCrie um pôster de um filme de Natal com estas pessoas no elenco. Título: [seu título]. Frase: [sua frase]. Mantenha os rostos iguais.\n\nMande o pôster aqui até as 21h. Cada entrega vale *10 pontos*! 🎄\n\nO pôster que receber mais reações ganha *20 pontos extras*. Para essa contagem, valem todos os emojis, desde que sejam reações às fotos de quem participar da tarefa. 😍👏❤️\n\n💡 Se você tiver um assistente pessoal, como o Muse ou o Dot, também pode pedir ajuda para criar o pôster.",
+      "pontos": {
+        "Pedro Henrique": 30,
+        "Fabiana": 60,
+        "Luciana": 10,
+        "João (neto)": 30
+      }
     }
   },
   "imagens": {
@@ -97,51 +103,51 @@
   "ranking": [
     {
       "nome": "Pedro Henrique",
-      "pontos": 100,
+      "pontos": 130,
       "posicao": 1
     },
     {
       "nome": "Fabiana",
-      "pontos": 62,
+      "pontos": 122,
       "posicao": 2
     },
     {
       "nome": "Luciana",
-      "pontos": 60,
+      "pontos": 70,
       "posicao": 3
+    },
+    {
+      "nome": "João (neto)",
+      "pontos": 50,
+      "posicao": 4
     },
     {
       "nome": "Pablo",
       "pontos": 38,
-      "posicao": 4
+      "posicao": 5
     },
     {
       "nome": "João",
       "pontos": 30,
-      "posicao": 5
+      "posicao": 6
     },
     {
       "nome": "Arthur",
       "pontos": 30,
-      "posicao": 6
+      "posicao": 7
     },
     {
       "nome": "André",
       "pontos": 20,
-      "posicao": 7
+      "posicao": 8
     },
     {
       "nome": "Cris",
       "pontos": 20,
-      "posicao": 8
-    },
-    {
-      "nome": "Tiago Rosa",
-      "pontos": 20,
       "posicao": 9
     },
     {
-      "nome": "João (neto)",
+      "nome": "Tiago Rosa",
       "pontos": 20,
       "posicao": 10
     },
