@@ -98,7 +98,9 @@
       "pontos": {
         "Cris": 100,
         "Luciana": 100,
-        "Fabiana": 50
+        "Fabiana": 50,
+        "Pedro Henrique": 20,
+        "Pablo": 20
       }
     },
     "22": {
@@ -141,7 +143,7 @@
     },
     {
       "nome": "Pedro Henrique",
-      "pontos": 130,
+      "pontos": 150,
       "posicao": 4
     },
     {
@@ -156,7 +158,7 @@
     },
     {
       "nome": "Pablo",
-      "pontos": 38,
+      "pontos": 58,
       "posicao": 7
     },
     {
