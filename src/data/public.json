@@ -110,9 +110,9 @@
         "Pedro Henrique": 10,
         "Cris": 10,
         "Fabiana": 10,
-        "Tiago Rosa": 10,
+        "Tiago Rosa": 30,
         "Vó Nelcinda": 10,
-        "João": 10,
+        "João": 30,
         "João (neto)": 10
       }
     }
@@ -157,7 +157,7 @@
     },
     {
       "nome": "João",
-      "pontos": 70,
+      "pontos": 90,
       "posicao": 5
     },
     {
@@ -172,7 +172,7 @@
     },
     {
       "nome": "Tiago Rosa",
-      "pontos": 30,
+      "pontos": 50,
       "posicao": 8
     },
     {
