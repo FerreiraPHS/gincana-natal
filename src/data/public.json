@@ -105,7 +105,15 @@
     },
     "22": {
       "titulo": "🎅 *Dia 8: Noel fofoqueiro*",
-      "texto": "🎅 *Dia 8: Noel fofoqueiro*\nImagina que você é o Papai Noel e ficou sabendo de uma fofoca de Natal da família!\n\nGrave um *áudio com a sua própria voz, sem usar IA*, contando essa fofoca como se fosse o Papai Noel. Pode imitar a voz dele e começar com um “Ho, ho, ho!”. Pode inventar ou brincar com uma mania engraçada de alguém. Faça curtinho, com carinho e sem constranger ninguém.\n\n🎙️ Envie o áudio aqui no grupo até as *21h*. Vale *10 pontos*."
+      "texto": "🎅 *Dia 8: Noel fofoqueiro*\nImagina que você é o Papai Noel e ficou sabendo de uma fofoca de Natal da família!\n\nGrave um *áudio com a sua própria voz, sem usar IA*, contando essa fofoca como se fosse o Papai Noel. Pode imitar a voz dele e começar com um “Ho, ho, ho!”. Pode inventar ou brincar com uma mania engraçada de alguém. Faça curtinho, com carinho e sem constranger ninguém.\n\n🎙️ Envie o áudio aqui no grupo até as *21h*. Vale *10 pontos*.",
+      "pontos": {
+        "Pedro Henrique": 10,
+        "Cris": 10,
+        "Fabiana": 10,
+        "Tiago Rosa": 10,
+        "Vó Nelcinda": 10,
+        "João": 10
+      }
     }
   },
   "imagens": {
@@ -128,12 +136,12 @@
   "ranking": [
     {
       "nome": "Cris",
-      "pontos": 180,
+      "pontos": 190,
       "posicao": 1
     },
     {
       "nome": "Fabiana",
-      "pontos": 172,
+      "pontos": 182,
       "posicao": 2
     },
     {
@@ -143,12 +151,12 @@
     },
     {
       "nome": "Pedro Henrique",
-      "pontos": 150,
+      "pontos": 160,
       "posicao": 4
     },
     {
       "nome": "João",
-      "pontos": 60,
+      "pontos": 70,
       "posicao": 5
     },
     {
@@ -162,27 +170,27 @@
       "posicao": 7
     },
     {
-      "nome": "Arthur",
+      "nome": "Tiago Rosa",
       "pontos": 30,
       "posicao": 8
     },
     {
-      "nome": "André",
-      "pontos": 20,
+      "nome": "Arthur",
+      "pontos": 30,
       "posicao": 9
     },
     {
-      "nome": "Tiago Rosa",
+      "nome": "André",
       "pontos": 20,
       "posicao": 10
     },
     {
-      "nome": "Amanda",
-      "pontos": 10,
+      "nome": "Vó Nelcinda",
+      "pontos": 20,
       "posicao": 11
     },
     {
-      "nome": "Vó Nelcinda",
+      "nome": "Amanda",
       "pontos": 10,
       "posicao": 12
     },
