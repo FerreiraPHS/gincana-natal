@@ -160,61 +160,61 @@
   "ranking": [
     {
       "nome": "Cris",
-      "pontos": 40,
+      "pontos": 220,
       "posicao": 1
     },
     {
-      "nome": "João",
-      "pontos": 40,
+      "nome": "Pedro Henrique",
+      "pontos": 210,
       "posicao": 2
     },
     {
-      "nome": "Pedro Henrique",
-      "pontos": 40,
+      "nome": "Luciana",
+      "pontos": 200,
       "posicao": 3
     },
     {
-      "nome": "Luciana",
-      "pontos": 30,
+      "nome": "Fabiana",
+      "pontos": 182,
       "posicao": 4
     },
     {
-      "nome": "João (neto)",
-      "pontos": 30,
+      "nome": "João",
+      "pontos": 120,
       "posicao": 5
     },
     {
-      "nome": "Pablo",
-      "pontos": 20,
+      "nome": "João (neto)",
+      "pontos": 100,
       "posicao": 6
     },
     {
-      "nome": "Fabiana",
-      "pontos": 20,
+      "nome": "Tiago Rosa",
+      "pontos": 60,
       "posicao": 7
+    },
+    {
+      "nome": "Pablo",
+      "pontos": 58,
+      "posicao": 8
+    },
+    {
+      "nome": "Arthur",
+      "pontos": 30,
+      "posicao": 9
     },
     {
       "nome": "André",
       "pontos": 20,
-      "posicao": 8
-    },
-    {
-      "nome": "Tiago Rosa",
-      "pontos": 20,
-      "posicao": 9
-    },
-    {
-      "nome": "Arthur",
-      "pontos": 20,
       "posicao": 10
     },
     {
-      "nome": "Amanda",
-      "pontos": 10,
+      "nome": "Vó Nelcinda",
+      "pontos": 20,
       "posicao": 11
     },
     {
-      "nome": "Vó Nelcinda",
+      "nome": "Amanda",
       "pontos": 10,
       "posicao": 12
     },
