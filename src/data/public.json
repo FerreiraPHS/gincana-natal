@@ -130,7 +130,14 @@
     },
     "24": {
       "titulo": "💌 *Dia 10: Cartão de Natal*",
-      "texto": "💌 *Dia 10: Cartão de Natal*\nPara fechar, um carinho para alguém da família.\n\nEscolha um parente. No Gemini ou ChatGPT, cole o texto da próxima mensagem, trocando o que está entre colchetes. 👇\nGemini: https://gemini.google.com\nChatGPT: https://chatgpt.com\n\nCrie um cartão de Natal para [nome], que gosta de [coisas de que gosta], com um desenho aconchegante.\n\nEscreva uma mensagem sua para acompanhar o cartão e mande aqui no grupo para participar da votação. 💌\n\nA tarefa vale *20 pontos*. Ganha quem receber mais reações de emojis no cartão. Reajam aos cartões aqui no grupo até as *19h, horário de Brasília*. 🎄\n💡 Se você tiver um assistente pessoal, como o Muse ou o Dot, também pode pedir para ele gerar ou ajudar."
+      "texto": "💌 *Dia 10: Cartão de Natal*\nPara fechar, um carinho para alguém da família.\n\nEscolha um parente. No Gemini ou ChatGPT, cole o texto da próxima mensagem, trocando o que está entre colchetes. 👇\nGemini: https://gemini.google.com\nChatGPT: https://chatgpt.com\n\nCrie um cartão de Natal para [nome], que gosta de [coisas de que gosta], com um desenho aconchegante.\n\nEscreva uma mensagem sua para acompanhar o cartão e mande aqui no grupo para participar da votação. 💌\n\nA tarefa vale *20 pontos*. Ganha quem receber mais reações de emojis no cartão. Reajam aos cartões aqui no grupo até as *19h, horário de Brasília*. 🎄\n💡 Se você tiver um assistente pessoal, como o Muse ou o Dot, também pode pedir para ele gerar ou ajudar.",
+      "pontos": {
+        "João (neto)": 20,
+        "Luciana": 20,
+        "Pedro Henrique": 20,
+        "João": 20,
+        "Cris": 20
+      }
     }
   },
   "imagens": {
@@ -153,61 +160,61 @@
   "ranking": [
     {
       "nome": "Cris",
-      "pontos": 200,
+      "pontos": 40,
       "posicao": 1
     },
     {
-      "nome": "Pedro Henrique",
-      "pontos": 190,
+      "nome": "João",
+      "pontos": 40,
       "posicao": 2
     },
     {
-      "nome": "Fabiana",
-      "pontos": 182,
+      "nome": "Pedro Henrique",
+      "pontos": 40,
       "posicao": 3
     },
     {
       "nome": "Luciana",
-      "pontos": 180,
+      "pontos": 30,
       "posicao": 4
     },
     {
-      "nome": "João",
-      "pontos": 100,
+      "nome": "João (neto)",
+      "pontos": 30,
       "posicao": 5
     },
     {
-      "nome": "João (neto)",
-      "pontos": 80,
+      "nome": "Pablo",
+      "pontos": 20,
       "posicao": 6
     },
     {
-      "nome": "Tiago Rosa",
-      "pontos": 60,
+      "nome": "Fabiana",
+      "pontos": 20,
       "posicao": 7
-    },
-    {
-      "nome": "Pablo",
-      "pontos": 58,
-      "posicao": 8
-    },
-    {
-      "nome": "Arthur",
-      "pontos": 30,
-      "posicao": 9
     },
     {
       "nome": "André",
       "pontos": 20,
+      "posicao": 8
+    },
+    {
+      "nome": "Tiago Rosa",
+      "pontos": 20,
+      "posicao": 9
+    },
+    {
+      "nome": "Arthur",
+      "pontos": 20,
       "posicao": 10
     },
     {
-      "nome": "Vó Nelcinda",
-      "pontos": 20,
+      "nome": "Amanda",
+      "pontos": 10,
       "posicao": 11
     },
     {
-      "nome": "Amanda",
+      "nome": "Vó Nelcinda",
       "pontos": 10,
       "posicao": 12
     },
